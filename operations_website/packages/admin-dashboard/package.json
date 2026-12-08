@@ -13,9 +13,9 @@
     "postinstall": "patch-package"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "^5.0.0",
-    "@graphql-codegen/client-preset": "^4.1.0",
-    "@graphql-codegen/schema-ast": "^4.0.0",
+    "@graphql-codegen/cli": "^8.0.0",
+    "@graphql-codegen/client-preset": "^7.0.1",
+    "@graphql-codegen/schema-ast": "^7.0.0",
     "@stylistic/eslint-plugin-js": "^1.0.0",
     "@suid/vite-plugin": "^0.1.5",
     "@types/graphql": "^14.5.0",
@@ -23,13 +23,13 @@
     "@typescript-eslint/eslint-plugin": "^6.9.1",
     "@typescript-eslint/parser": "^6.9.1",
     "cesium": "^1.148.1",
-    "esbuild": "^0.28.1",
+    "esbuild": "^0.28.2",
     "eslint": "^8.53.0",
     "eslint-plugin-jsdoc": "^46.8.2",
     "eslint-plugin-solid": "^0.13.0",
     "eslint-plugin-unused-imports": "^3.0.0",
     "npm-run-all": "^4.1.5",
-    "patch-package": "^8.0.0",
+    "patch-package": "^8.0.1",
     "postcss": "^8.5.23",
     "solid-start-node": "^0.2.19",
     "typescript": "^4.9.5",
@@ -50,10 +50,10 @@
     "graphql": "^16.8.1",
     "graphql-ws": "^5.14.1",
     "maplibre-gl": "^6.21.0",
-    "solid-chartjs": "^1.3.8",
+    "solid-chartjs": "^1.3.11",
     "solid-js": "^1.9.20",
     "solid-start": "^0.2.24",
-    "undici": "^8.14.1",
+    "undici": "^6.29.2",
     "validator": "^13.15.35"
   }
 }
