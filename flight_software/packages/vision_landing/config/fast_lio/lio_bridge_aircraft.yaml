@@ -18,7 +18,7 @@ lio_odom_bridge:
     # while the mount_roll/pitch/yaw in livox_mid360.launch.py are all zero.
     #
     # THE 0.15 HAS NEVER BEEN MEASURED ON THE REAL AIRCRAFT. It comes from
-    # sim/models/typhoon_h480.sdf. Measure the mount during bench bring-up and
+    # simulation/models/typhoon_h480.sdf. Measure the mount during bench bring-up and
     # update this together with mount_z and mid360_sitl.yaml's extrinsic_T —
     # they are three copies of one number, and a wrong value here biases every
     # correction rather than failing.

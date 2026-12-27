@@ -23,9 +23,11 @@ This repo is a **monorepo, not a ROS workspace**. There is no top-level `src/`.
 The packages are at:
 
 ```
-navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/   vision_landing, drone_nav,
-                                               px4_msgs, px4_ros_com, …
-landing/zed_apriltag_streaming/                perception
+flight_software/packages/  vision_landing, drone_nav, drone_slam,
+                           zed_apriltag_streaming
+flight_software/vendor/    px4_msgs, px4_ros_com, fast_lio,
+                           livox_ros_driver2, pointcloud_to_grid (skipped)
+simulation/packages/       sim-only nodes (px4_offboard)
 ```
 
 `entrypoint.sh` knows this and builds with explicit `--base-paths`. Do not run
@@ -92,7 +94,7 @@ without affecting the others.
 ## Quick start (SITL)
 
 ```bash
-# From repo root, NOT from inside docker/
+# From flight_software/, NOT from inside docker/
 
 # 1. Set UID/GID for bind-mount file ownership
 cp docker/.env.example docker/.env
@@ -124,7 +126,7 @@ levels until it sees the AprilTag, then land on it. Publish
 ## Quick start (hardware, Jetson on Tarot T960)
 
 ```bash
-# On the Jetson, from repo root
+# On the Jetson, from flight_software/
 
 cp docker/.env.example docker/.env
 # Important: edit docker/.env if your Jetson user isn't UID 1000

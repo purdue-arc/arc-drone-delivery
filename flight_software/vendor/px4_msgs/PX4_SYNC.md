@@ -1,7 +1,7 @@
 # px4_msgs vs the firmware in this repo
 
 `px4_msgs` here is a vendored snapshot. Compared field-by-field against
-`navigation-stack/PX4-Autopilot/msg` (and `msg/versioned/`) on 2026-09-01:
+`simulation/PX4-Autopilot/msg` (and `msg/versioned/`) on 2026-09-01:
 
 | | count |
 |---|---|
@@ -43,7 +43,7 @@ Before subscribing to any new `/fmu/` topic, check it:
 
 ```bash
 diff PX4-Autopilot/msg/<Name>.msg \
-     DD_Nav_WS/dd_gazebo_ws/src/px4_msgs/msg/<Name>.msg
+     flight_software/third_party/px4_msgs/msg/<Name>.msg
 # versioned messages live in PX4-Autopilot/msg/versioned/
 ```
 

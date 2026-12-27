@@ -2,7 +2,7 @@
 <!--
   Purdue campus world for the delivery mission.
 
-  Derived from navigation-stack/Path_Planning/worlds/Purdue_map.world, but the
+  Derived from simulation/map_data/Purdue_map.world, but the
   campus mesh itself is NOT loaded. Read the next section before adding it
   back.
 
@@ -142,7 +142,7 @@
                                  aircraft detoured around something it clears
                                  by 7 m. -->
     <!-- THE REAL PURDUE CAMPUS, from the OSM extract in this repo
-         (Path_Planning/worlds/map-2.osm). 26 real buildings within 480 m
+         (simulation/map_data/map-2.osm). 26 real buildings within 480 m
          of the pad: each polygon is the true OSM footprint, converted from
          lat/lon and extruded to height, with collision geometry.
 

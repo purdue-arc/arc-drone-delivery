@@ -41,7 +41,7 @@ layers:
           (`@nhost/nhost-js` + `@merged/solid-apollo`) as the GraphQL/Postgres
           backend. CesiumJS provides the 3D map view.
         status: hold
-      - name: docs/hardware/zed_streaming/
+      - name: flight_software/docs/hardware/zed_streaming/
         desc: >
           **MediaMTX** in Docker, republishing the ZED camera feed as
           RTSP/WebRTC/HLS so it can be watched in VLC or a browser. Separate
@@ -68,14 +68,14 @@ layers:
     name: "Deployment"
     what: "How the software gets onto a machine and starts. The same image runs on a laptop and on the Jetson."
     components:
-      - name: docker/Dockerfile.jazzy
+      - name: flight_software/docker/Dockerfile.jazzy
         desc: >
           One image for everything: Ubuntu 24.04, ROS 2 Jazzy (ros-base),
           Nav2, slam-toolbox, robot_localization, AprilTag, OpenCV,
           GStreamer, RViz, and the Micro XRCE-DDS Agent built from source at
           v2.4.3.
         status: live
-      - name: docker/entrypoint.sh
+      - name: flight_software/docker/entrypoint.sh
         desc: >
           Sources ROS, builds the workspace with explicit `--base-paths`
           (this repo is a monorepo with no top-level `src/`), and refuses
@@ -87,10 +87,10 @@ layers:
           Base plus two overlays. Services: `xrce_agent`, `mission`, and on
           hardware `zed_capture` and `lidar` as opt-in profiles.
         status: live
-      - name: Makefile
+      - name: flight_software/Makefile
         desc: "Operator verbs: `build`, `up-sitl`, `up-hw`, `start`, `abort`, `logs`, `shell`, `mission-state`, `check-px4-topics`, `test`."
         status: live
-      - name: scripts/hooks/
+      - name: flight_software/scripts/hooks/
         desc: "`pre-commit-changelog` — warns (never blocks) when flight source is committed without a CHANGELOG entry."
         status: live
 
@@ -134,8 +134,8 @@ layers:
       - name: vio_node
         desc: "Visual-inertial odometry feeding the PX4 estimator. Hardcoded intrinsics, subscribes to topics nothing publishes."
         status: dead
-      - name: "apriltag_detector, landing_controller, pose_estimator, payload_bridge"
-        desc: "Superseded prototypes, excluded from the build and documented as such in `CMakeLists.txt`."
+      - name: payload_bridge
+        desc: "Servo hook release, superseded by `winch_bridge`. Kept in `src/` as the reference for a servo-release airframe but excluded from the build (see `CMakeLists.txt`)."
         status: dead
     tested: "`test/test_mission_math.cpp` — 18 unit tests over the two transforms that decide where the aircraft physically ends up: camera sighting → map position, and GPS address → local position."
 
@@ -177,8 +177,8 @@ layers:
       - name: pointcloud_to_grid
         desc: "Alternative cloud → occupancy grid. Needs `pcl_ros`, which is not in the image; excluded from the build."
         status: hold
-      - name: simple_odometry
-        desc: "Earlier PX4 → TF publisher, superseded by `drone_nav`."
+      - name: archive/simple_odometry
+        desc: "Earlier PX4 → TF publisher, superseded by `drone_nav`. Retired to `archive/`."
         status: dead
 
   - id: L5
@@ -212,7 +212,7 @@ layers:
       - name: px4_ros_com
         desc: "Frame-conversion helpers (NED↔ENU, FRD↔FLU) used by the odometry publisher."
         status: live
-      - name: config/px4/
+      - name: flight_software/config/px4/
         desc: "The flight controller's own settings, written down for the first time: gimbal routing, winch AUX outputs, DDS transport, geofence, offboard-loss behaviour."
         status: live
     note: >
@@ -228,28 +228,28 @@ layers:
       - name: PX4 SITL + Gazebo Classic
         desc: "Real PX4 firmware against a simulated airframe (typhoon_h480), in lockstep."
         status: sim
-      - name: sim/worlds/purdue_campus.world
+      - name: simulation/worlds/purdue_campus.world
         desc: >
           The real campus: 26 OSM building footprints at their true
           positions, extruded with collision. Gazebo's frame here is
           ENU — +x is east, +y is north.
         status: sim
-      - name: sim/worlds/apriltag_landing.world
+      - name: simulation/worlds/apriltag_landing.world
         desc: "Bare ground plane plus the tag, for search-and-land work."
         status: sim
-      - name: gazebo_scan_bridge
+      - name: simulation/gazebo_scan_bridge
         desc: "Bridges a Gazebo ray sensor into a PointCloud2 on `/livox/points` — the same topic the real Livox driver publishes."
         status: sim
-      - name: sim/models/typhoon_h480.sdf
+      - name: simulation/models/typhoon_h480.sdf
         desc: >
           The airframe with a Livox Mid-360 stand-in added as a ray
           sensor, mounted `under_drone` at `z = −0.15`, matching the
           aircraft.
         status: sim
-      - name: gazebo_apriltag
+      - name: simulation/apriltag_models
         desc: "Tag models and textures for the simulated landing pad."
         status: sim
-      - name: px4_offboard
+      - name: simulation/packages/px4_offboard
         desc: "WASD keyboard teleoperation for manual offboard flying. Useful for shaking out the DDS link; not part of the mission."
         status: hold
     note: >
@@ -261,16 +261,16 @@ layers:
     name: "Research & prototypes"
     what: "Standalone work, not part of any running configuration."
     components:
-      - name: experimental/path_planning/
-        desc: "C++ implementations of A*, D* and Dijkstra. (The OSM extract the simulation world and both delivery routes are derived from lives in navigation-stack/Path_Planning/worlds/.)"
+      - name: sandbox/path_planning/
+        desc: "C++ implementations of A*, D* and Dijkstra. (The OSM extract the simulation world and both delivery routes are derived from lives in simulation/map_data/.)"
         status: hold
-      - name: experimental/realsense_obstacle_avoidance/
+      - name: sandbox/realsense_obstacle_avoidance/
         desc: "Intel RealSense obstacle detection, C++ / Visual Studio, Windows. Predates the Livox decision."
         status: hold
-      - name: experimental/octree_generator/
+      - name: sandbox/octree_generator/
         desc: "Python scripts building octree representations from OSM data."
         status: hold
-      - name: experimental/avoidance_viz/
+      - name: sandbox/avoidance_viz/
         desc: "Visualisation tool for checking avoidance behaviour offline."
         status: hold
       - name: docs/onboarding/
@@ -281,8 +281,11 @@ layers:
     name: "Retired"
     what: "On disk, excluded from the build on purpose."
     components:
-      - name: arc_landing
-        desc: "The previous landing state machine, built on MAVROS. Superseded when the stack moved to a direct flight-controller link. Carries a `DEPRECATED.md` and a `COLCON_IGNORE`."
+      - name: archive/landing/
+        desc: "`arc_landing`, the previous landing state machine built on MAVROS (superseded when the stack moved to a direct flight-controller link), plus the retired vision_landing prototypes `apriltag_detector`, `landing_controller` and `pose_estimator`. `archive/` carries a `COLCON_IGNORE`."
+        status: dead
+      - name: archive/simple_odometry, archive/drone_delivery_sim/
+        desc: "The early PX4 → TF publisher, and the older manual Gazebo Harmonic + Nav2 workflow from the DroneDeliverySim import. Nothing in the Docker setup uses either."
         status: dead
       - name: dd_gazebo
         desc: "Earlier simulation package; deleted from the working tree, still in git history."

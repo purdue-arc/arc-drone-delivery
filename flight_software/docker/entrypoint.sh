@@ -7,10 +7,15 @@
 #
 # This repo is a monorepo, not a ROS workspace. There is no top-level `src/`:
 # the ROS packages live at
-#   navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/   (vision_landing, drone_nav,
-#                                                   px4_msgs, px4_ros_com, …)
-#   landing/zed_apriltag_streaming/                (perception)
-#   navigation-stack/drone_slam/                   (2D occupancy mapping)
+#   flight_software/packages/  (vision_landing, drone_nav, drone_slam,
+#                               zed_apriltag_streaming)
+#   flight_software/vendor/    (px4_msgs, px4_ros_com, fast_lio, …)
+#   simulation/packages/       (sim-only nodes, e.g. px4_offboard)
+# The whole repo is mounted at /home/arc/arc_ws, because the SITL setup
+# builds simulation/packages/ as well as the flight software.
+# Nothing else in the repo is scanned, because only these paths are passed.
+# (archive/ also carries a COLCON_IGNORE, as it holds retired packages that
+# would break a bare `colcon build` run from the repo root.)
 #
 # The previous version of this script looked for ${WS}/src, never found it,
 # skipped the build, and then sourced whatever install/ happened to be sitting
@@ -31,9 +36,9 @@ REPO="/home/arc/arc_ws"
 
 # Where the ROS packages actually are.
 BASE_PATHS=(
-    "${REPO}/navigation-stack/DD_Nav_WS/dd_gazebo_ws/src"
-    "${REPO}/landing/zed_apriltag_streaming"
-    "${REPO}/navigation-stack/drone_slam"
+    "${REPO}/flight_software/packages"
+    "${REPO}/flight_software/vendor"
+    "${REPO}/simulation/packages"
 )
 
 # Build output lives OUTSIDE the bind mount by default. The host tree carries
@@ -43,8 +48,8 @@ BASE_PATHS=(
 # want the artifacts to persist on the host.
 BUILD_WS="${ARC_WS_BUILD:-/home/arc/build_ws}"
 
-# pointcloud_to_grid needs pcl_ros, which is not in this image. It sits in the
-# same src/ as the flight packages, so without skipping it a plain colcon build
+# pointcloud_to_grid needs pcl_ros, which is not in this image. It sits in
+# flight_software/vendor/ with the other packages, so without skipping it a plain colcon build
 # fails and takes every other package down with it.
 SKIP_PACKAGES="${ARC_WS_SKIP:-pointcloud_to_grid}"
 

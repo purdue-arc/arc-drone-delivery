@@ -4,7 +4,7 @@ Day-zero guide: a blank Ubuntu 22.04 machine to a flying SITL mission. This
 covers *getting the stack running*; for what the stack does and why, see
 [CHANGELOG.md](../CHANGELOG.md) (current flight status) and
 [docker/README.md](../docker/README.md) (architecture). New to Git, ROS 2, or
-Gazebo entirely? Start with [onboarding/README.md](onboarding/README.md)
+Gazebo entirely? Start with [docs/onboarding/README.md](../../docs/onboarding/README.md)
 first — it's a from-scratch tutorial, not specific to this repo.
 
 ## What you end up with
@@ -50,27 +50,24 @@ Init this repo's submodule:
 git submodule update --init --recursive
 ```
 
-**Gotcha:** `.gitmodules` also lists `dd_gazebo_ws/src/px4-ros2-interface-lib`,
-`px4_msgs`, and `px4_ros_com` at a path that doesn't exist in this tree — they
-were left behind by the monorepo migration and have no matching gitlink, so
-`git submodule update` silently skips them. That's expected: the real copies
-are already vendored as plain files at
-`navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/`. `pointcloud_to_grid` is
-currently the only package that's a real submodule.
+`pointcloud_to_grid` (in `flight_software/vendor/`) is the only
+submodule. The other third-party packages there (`px4_msgs`, `px4_ros_com`,
+`fast_lio`, `livox_ros_driver2`) are vendored as plain files because they
+carry local patches; each has a `VENDORED.md` or `PX4_SYNC.md` explaining why.
 
 ## 4. PX4-Autopilot (not part of this repo)
 
-`navigation-stack/PX4-Autopilot/` is a ~4 GB upstream tree and is
+`simulation/PX4-Autopilot/` is a ~4 GB upstream tree and is
 gitignored — you clone it yourself. Full detail (including why the exact
 version matters for topic names) is in
-[navigation-stack/PX4-AUTOPILOT.md](../navigation-stack/PX4-AUTOPILOT.md);
+[simulation/docs/px4_autopilot.md](../../simulation/docs/px4_autopilot.md);
 short version:
 
 ```bash
-cd navigation-stack
+cd simulation
 git clone https://github.com/PX4/PX4-Autopilot.git --recursive
 cd PX4-Autopilot
-git checkout <tag/commit recorded in PX4-AUTOPILOT.md>
+git checkout <tag/commit recorded in px4_autopilot.md>
 git submodule update --init --recursive
 make submodulesclean
 
@@ -84,7 +81,7 @@ Gazebo).
 ## 5. Configure the Docker environment
 
 ```bash
-cd ../..   # back to repo root
+cd ../../flight_software   # the flight software's Docker setup lives here
 cp docker/.env.example docker/.env
 ```
 
@@ -104,8 +101,8 @@ First build is ~10 minutes (pulls and builds `arc-drone:jazzy`, Ubuntu 24.04
 ## 7. Start PX4 SITL (separate terminal, stays running)
 
 ```bash
-cd navigation-stack/PX4-Autopilot
-export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:$(pwd)/../gazebo_apriltag/models
+cd simulation/PX4-Autopilot
+export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:$(pwd)/../apriltag_models/models
 PX4_SITL_WORLD=apriltag_landing PX4_HOME_ALT=5 \
   make px4_sitl gazebo-classic_typhoon_h480
 ```
@@ -116,15 +113,15 @@ world fails to load silently.
 
 **Note:** `docker/README.md`'s quick-start snippet shows a shorter
 `make px4_sitl gz_typhoon_h480` from a plain `PX4-Autopilot/` directory.
-That's stale — the real path is `navigation-stack/PX4-Autopilot`, and the
+That's stale — the real path is `simulation/PX4-Autopilot`, and the
 `gazebo-classic_` target above (with the world/altitude vars) is what this
-project's flight software actually expects. Follow `PX4-AUTOPILOT.md`, not
+project's flight software actually expects. Follow `px4_autopilot.md`, not
 that snippet, if the two disagree.
 
 ## 8. Bring up the flight stack
 
 ```bash
-# back in repo root, second terminal
+# second terminal, from flight_software/
 make up-sitl
 make logs SVC=mission     # watch the mission controller boot
 ```
@@ -172,10 +169,10 @@ make abort
 
 | Question | Doc |
 |---|---|
-| New to Git/ROS 2/Gazebo entirely? | [onboarding/README.md](onboarding/README.md) |
+| New to Git/ROS 2/Gazebo entirely? | [docs/onboarding/README.md](../../docs/onboarding/README.md) |
 | Full architecture, hardware (Jetson/Tarot) setup | [docker/README.md](../docker/README.md) |
-| Which PX4 version/topics this is built against | [navigation-stack/PX4-AUTOPILOT.md](../navigation-stack/PX4-AUTOPILOT.md) |
-| Mission FSM behavior (search, landing, failsafes) | `navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/vision_landing/README.md` |
+| Which PX4 version/topics this is built against | [simulation/docs/px4_autopilot.md](../../simulation/docs/px4_autopilot.md) |
+| Mission FSM behavior (search, landing, failsafes) | `flight_software/packages/vision_landing/README.md` |
 | Current flight status, what's blocking a real flight | [CHANGELOG.md](../CHANGELOG.md) |
 
 Flight status moves fast — check `CHANGELOG.md` rather than assuming

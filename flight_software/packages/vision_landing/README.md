@@ -2,7 +2,7 @@
 
 Autonomous AprilTag search and precision landing. This is **the** mission
 stack for the drone (uXRCE-DDS end-to-end — MAVROS has been dropped; the old
-MAVROS FSM in `arc_landing/` is deprecated).
+MAVROS FSM is retired to `archive/landing/arc_landing/`).
 
 ## Architecture — one code path, sim and hardware
 
@@ -38,9 +38,11 @@ Three nodes, launched together by `landing_pipeline.launch.py`:
 | `gimbal_bridge` | `vision_landing` | `/gimbal_tilt_cmd` → PX4 gimbal manager |
 | `mission_controller` | `vision_landing` | Search + precision-landing FSM |
 
-> `apriltag_detector`, `landing_controller`, and `pose_estimator` in this
-> package are **not built**. They are superseded prototypes that would each
+> `apriltag_detector`, `landing_controller`, and `pose_estimator` were
+> retired to `archive/landing/vision_landing_prototypes/`. They are superseded prototypes that would each
 > publish onto a topic another node already owns. See `CMakeLists.txt`.
+> `src/payload_bridge.cpp` is kept here but **not built** (superseded by
+> `winch_bridge`).
 
 ## Mission flow
 
@@ -112,7 +114,7 @@ that keeps working. Set both.
 PX4 v1.16 versions message *definitions* (`msg/versioned/`), but whether the
 `uxrce_dds_client` publishes them under a versioned *topic* name
 (`vehicle_status_v2`) or the plain one depends on the release. The PX4 in
-`navigation-stack/PX4-Autopilot` publishes the **plain** names — there is no
+`simulation/PX4-Autopilot` publishes the **plain** names — there is no
 `_v` suffix anywhere in its `dds_topics.yaml` — so those are the defaults.
 
 If the aircraft's Pixhawk runs a release that appends suffixes, override all
@@ -160,8 +162,8 @@ Jazzy, and it is not installed on this machine.
 
 **Terminal 1 — PX4 SITL + Gazebo Classic**
 ```bash
-cd /home/raghav/Documents/arc-drone-delivery/navigation-stack/PX4-Autopilot
-export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:/home/raghav/Documents/arc-drone-delivery/navigation-stack/gazebo_apriltag/models
+cd simulation/PX4-Autopilot          # from the repo root
+export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:$(pwd)/../apriltag_models/models
 PX4_SITL_WORLD=apriltag_landing PX4_HOME_ALT=5 make px4_sitl gazebo-classic_typhoon_h480
 ```
 
@@ -178,9 +180,7 @@ param set MNT_MODE_OUT 1
 
 **Terminal 3 — the whole mission stack** (perception + gimbal + FSM)
 ```bash
-cd /home/raghav/Documents/arc-drone-delivery/navigation-stack/DD_Nav_WS
-source install/setup.bash
-ros2 launch vision_landing landing_pipeline.launch.py
+make up-sitl          # from flight_software/; builds the workspace on first run
 ```
 The defaults are the SITL values (UDP 5600, 0.5 m tag, and the 640×360
 hfov 2.0 camera's intrinsics fx=fy=205.47, cx=320, cy=180).
@@ -235,7 +235,7 @@ against the real Pixhawk over UART, overriding `udp_port` (5000),
 the camera's factory calibration:
 
 ```bash
-landing/zed_apriltag_streaming/scripts/zed_calib_to_yaml.py \
+flight_software/packages/zed_apriltag_streaming/scripts/zed_calib_to_yaml.py \
   --conf /usr/local/zed/settings/SN<serial>.conf \
   --side left --resolution HD720 -o zed2i_hd720.yaml
 ```

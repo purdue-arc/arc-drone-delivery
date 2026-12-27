@@ -3,9 +3,9 @@
 
 The Mid-360 mount is recorded in three places:
 
-  navigation-stack/sim/models/typhoon_h480.sdf.jinja   (the template, the source)
-  navigation-stack/sim/models/typhoon_h480.sdf         (generated from it)
-  .../vision_landing/launch/livox_mid360.launch.py     (mount_* defaults, the TF)
+  simulation/models/typhoon_h480.sdf.jinja                  (the template, the source)
+  simulation/models/typhoon_h480.sdf                        (generated from it)
+  flight_software/packages/vision_landing/launch/livox_mid360.launch.py (mount_* defaults, the TF)
 
 The launch file says of them: "This MUST match the sensor pose in
 typhoon_h480.sdf ... Nothing checks that; a mismatch puts every obstacle in
@@ -14,7 +14,7 @@ the wrong place and says nothing." This is the thing that checks it.
 Exit 0 and print OK when all three agree within TOLERANCE; otherwise print a
 table of mismatches and exit 1. Exit 2 if a file cannot be read or parsed.
 
-Usage:
+Usage (from flight_software/):
   python3 scripts/check_lidar_mount.py
 """
 
@@ -23,12 +23,12 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-MODELS = REPO / 'navigation-stack' / 'sim' / 'models'
+REPO = Path(__file__).resolve().parents[2]  # repo root (this file is in flight_software/scripts/)
+MODELS = REPO / 'simulation' / 'models'
 SDF_JINJA = MODELS / 'typhoon_h480.sdf.jinja'
 SDF = MODELS / 'typhoon_h480.sdf'
-LAUNCH = (REPO / 'navigation-stack' / 'DD_Nav_WS' / 'dd_gazebo_ws' / 'src' /
-          'vision_landing' / 'launch' / 'livox_mid360.launch.py')
+LAUNCH = (REPO / 'flight_software' / 'packages' / 'vision_landing' / 'launch' /
+          'livox_mid360.launch.py')
 
 # SDF <pose> order.
 AXES = ('x', 'y', 'z', 'roll', 'pitch', 'yaw')

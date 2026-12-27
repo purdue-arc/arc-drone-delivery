@@ -1,4 +1,4 @@
-# Makefile (place at repo root)
+# Makefile (lives in flight_software/; run make from this folder)
 # ----------------------------------------------------------------------------
 # Convenience wrapper for the arc-drone-delivery Docker setup (uXRCE-DDS stack).
 #
@@ -78,7 +78,7 @@ build:
 up-sitl:
 	@echo "==> Starting arc-drone in SITL mode"
 	@echo "    Make sure PX4 SITL (Gazebo Classic) is already running on the host:"
-	@echo "    cd navigation-stack/PX4-Autopilot && \\"
+	@echo "    cd simulation/PX4-Autopilot && \\"
 	@echo "      PX4_SITL_WORLD=apriltag_landing make px4_sitl gazebo-classic_typhoon_h480"
 	$(COMPOSE_SITL) up -d
 	@echo ""

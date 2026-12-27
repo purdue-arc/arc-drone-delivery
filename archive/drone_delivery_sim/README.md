@@ -1,3 +1,11 @@
+> **Retired.** This is the old `navigation-stack/README.md`, kept for
+> reference. Nothing here is maintained, and the paths below are the old ones:
+> `px4_offboard` is now in `simulation/ros_packages/`, `simple_odometry` in
+> `archive/simple_odometry/`, the map data in `simulation/map_data/`, and
+> `default.sdf`, `model.sdf` and `config/` sit next to this file. For the
+> current simulation, see [`simulation/README.md`](../../simulation/README.md).
+> Why this was retired: see [`archive/README.md`](../README.md#drone_delivery_sim).
+
 # Navigation Stack
 
 This directory contains the core ROS 2 navigation workspace for the ARC Drone Delivery project, including the PX4 Gazebo simulation packages from [DroneDeliverySim](https://github.com/Ymz2006/DroneDeliverySim).

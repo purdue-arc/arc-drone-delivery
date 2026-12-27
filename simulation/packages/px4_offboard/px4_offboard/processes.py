@@ -6,7 +6,7 @@ import subprocess
 import time
 
 # Path to the repository's PX4-Autopilot (contains the fixed Typhoon H480 model)
-PX4_DIR = "/home/raghav/Documents/arc-drone-delivery/navigation-stack/PX4-Autopilot"
+PX4_DIR = "/home/raghav/Documents/arc-drone-delivery/simulation/PX4-Autopilot"
 
 # List of commands to run
 commands = [

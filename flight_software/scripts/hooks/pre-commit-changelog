@@ -1,9 +1,9 @@
 #!/bin/bash
 # Warn — never block — when flight software changes without a CHANGELOG entry.
 #
-# Enable:
-#   ln -sf ../../scripts/hooks/pre-commit-changelog .git/hooks/pre-commit
-#   chmod +x scripts/hooks/pre-commit-changelog
+# Enable (from the repo root):
+#   ln -sf ../../flight_software/scripts/hooks/pre-commit-changelog .git/hooks/pre-commit
+#   chmod +x flight_software/scripts/hooks/pre-commit-changelog
 #
 # Bypass for a genuinely minor commit:
 #   git commit --no-verify
@@ -16,10 +16,10 @@ staged=$(git diff --cached --name-only)
 
 # Paths that carry flight behaviour. Docs and tests are not on this list.
 flight_changed=$(echo "$staged" | grep -E \
-  '^(navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/(vision_landing|drone_nav)/(src|launch|config)/|landing/zed_apriltag_streaming/src/|docker/|config/px4/|navigation-stack/sim/worlds/|Makefile$)' \
+  '^(flight_software/packages/(vision_landing|drone_nav)/(src|launch|config)/|flight_software/packages/zed_apriltag_streaming/src/|flight_software/docker/|flight_software/config/px4/|simulation/worlds/|flight_software/Makefile$)' \
   | grep -vE '\.md$|/test/')
 
-changelog_changed=$(echo "$staged" | grep -c '^CHANGELOG\.md$')
+changelog_changed=$(echo "$staged" | grep -c '^flight_software/CHANGELOG\.md$')
 
 if [ -n "$flight_changed" ] && [ "$changelog_changed" -eq 0 ]; then
     echo ""

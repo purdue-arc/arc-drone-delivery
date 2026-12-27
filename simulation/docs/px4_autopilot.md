@@ -1,18 +1,19 @@
 # PX4-Autopilot — obtaining it, and which version
 
-`navigation-stack/PX4-Autopilot/` is **not** committed to this repo. It is a
+`simulation/PX4-Autopilot/` is **not** committed to this repo. It is a
 ~4 GB upstream tree (larger with build output) and it is gitignored. This file
 is what is committed in its place: how to get it, and which version the flight
 software is written against.
 
-It used to be a git submodule at `navigation-stack/DD_Nav_WS/PX4-Autopilot`.
-That submodule was removed and the tree relocated, which is why a `git status`
+It used to be a git submodule at `navigation-stack/DD_Nav_WS/PX4-Autopilot`,
+then a plain clone at `navigation-stack/PX4-Autopilot/`. The submodule was
+removed and the tree relocated, which is why a `git status`
 in this repo once showed tens of thousands of pending deletions.
 
 ## Getting it
 
 ```bash
-cd navigation-stack
+cd simulation
 git clone https://github.com/PX4/PX4-Autopilot.git --recursive
 cd PX4-Autopilot
 git checkout <the tag or commit recorded below>
@@ -23,7 +24,7 @@ make submodulesclean
 SITL, Gazebo Classic:
 
 ```bash
-export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:$(pwd)/../gazebo_apriltag/models
+export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:$(pwd)/../apriltag_models/models
 PX4_SITL_WORLD=apriltag_landing PX4_HOME_ALT=5 \
   make px4_sitl gazebo-classic_typhoon_h480
 ```
@@ -69,7 +70,7 @@ Once you have a clone, record what it is here so the next person can reproduce
 it:
 
 ```bash
-cd navigation-stack/PX4-Autopilot
+cd simulation/PX4-Autopilot
 git describe --tags --always
 git rev-parse HEAD
 ```
@@ -90,11 +91,11 @@ make check-px4-topics MODE=hw
 ```
 
 If the aircraft's topic names disagree with the configured ones, override all
-four `PX4_*_TOPIC` variables in `docker/.env`. Override all four together — a
+four `PX4_*_TOPIC` variables in `flight_software/docker/.env`. Override all four together — a
 partial override produces the same silent stall as no override at all.
 
 ## Required PX4 parameters
 
-See `config/px4/` for the parameters this software stack depends on (gimbal
+See `flight_software/config/px4/` for the parameters this software stack depends on (gimbal
 routing, winch AUX outputs, uXRCE-DDS transport, geofence, offboard-loss
 behaviour) and the bench tests they imply.

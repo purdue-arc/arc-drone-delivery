@@ -22,11 +22,12 @@ Abort into PX4 AUTO.LAND:
 
 On hardware, override: udp_port, tag_size_m, and calib_file (the ZED 2i
 calibration — generate it with
-landing/zed_apriltag_streaming/scripts/zed_calib_to_yaml.py). Do NOT fly with
+flight_software/packages/zed_apriltag_streaming/scripts/zed_calib_to_yaml.py). Do NOT fly with
 the sim intrinsics; they are wrong for the ZED by roughly 2.5x.
 
-Deliberately NOT launched:
-  - vision_landing/apriltag_detector — superseded by zed_apriltag_node; it
+Deliberately NOT launched (the first three are retired to
+archive/landing/vision_landing_prototypes/):
+  - apriltag_detector — superseded by zed_apriltag_node; it
     would be a second publisher of /landing_target_pose and its hardcoded
     intrinsics are wrong for the sim camera.
   - landing_controller — publishes to /fmu/in/trajectory_setpoint and would

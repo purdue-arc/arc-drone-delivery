@@ -7,8 +7,8 @@
 #   - mission    — vision_landing mission_controller (search + precision landing)
 #
 # Perception is supplied per environment:
-#   - SITL: vision_landing's apriltag_detector on the Gazebo camera
-#     (see navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/vision_landing/README.md)
+#   - SITL: zed_apriltag_node, started by the mission launch file, on the
+#     Gazebo camera's RTP stream (see flight_software/packages/vision_landing/README.md)
 #   - hardware: the zed_apriltag service in docker-compose.hardware.yml,
 #     which publishes /landing_target_pose from the ZED H.264 stream
 #
@@ -47,7 +47,7 @@ x-arc-base: &arc-base
     DISPLAY: ${DISPLAY:-:0}
   volumes:
     # Mount the workspace at /home/arc/arc_ws (matches Dockerfile WORKDIR)
-    - ../:/home/arc/arc_ws:rw
+    - ../../:/home/arc/arc_ws:rw
     # X11 socket for any GUI tools (rviz, rqt) launched via docker compose run
     - /tmp/.X11-unix:/tmp/.X11-unix
   restart: unless-stopped
@@ -125,7 +125,7 @@ services:
         max_range_m:=$${MAX_RANGE_M:-2000.0}
         require_plan_to_transit:=$${REQUIRE_PLAN_TO_TRANSIT:-true}
         record:=$${RECORD:-false}
-        bag_dir:=$${BAG_DIR:-/home/arc/arc_ws/bags/mission}
+        bag_dir:=$${BAG_DIR:-/home/arc/arc_ws/flight_software/bags/mission}
         status_topic:=$${PX4_STATUS_TOPIC:-/fmu/out/vehicle_status_v2}
         local_position_topic:=$${PX4_LOCAL_POSITION_TOPIC:-/fmu/out/vehicle_local_position_v1}
         battery_topic:=$${PX4_BATTERY_TOPIC:-/fmu/out/battery_status_v1}

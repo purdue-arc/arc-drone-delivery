@@ -71,7 +71,7 @@
             # Laser expressed in the IMU frame. PX4's IMU is at base_link and
             # the lidar is 0.15 m below it, matching mount_z in
             # livox_mid360.launch.py and the "under_drone" position in
-            # sim/models/typhoon_h480.sdf. Change one, change all three.
+            # simulation/models/typhoon_h480.sdf. Change one, change all three.
             extrinsic_T: [ 0.0, 0.0, -0.15 ]
             # Rx(pi). The sensor is mounted INVERTED under the airframe, so
             # the lidar frame is rolled 180 degrees relative to PX4's IMU,

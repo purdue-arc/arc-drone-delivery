@@ -1,14 +1,14 @@
 # SITL worlds
 
-These live here because `navigation-stack/PX4-Autopilot/` is gitignored (it is
-a ~4 GB upstream tree — see `navigation-stack/PX4-AUTOPILOT.md`). Anything
+These live here because `simulation/PX4-Autopilot/` is gitignored (it is
+a ~4 GB upstream tree — see `simulation/docs/px4_autopilot.md`). Anything
 placed only in PX4's own `worlds/` directory is lost on the next clone.
 
 ## Installing them
 
 ```bash
-cp navigation-stack/sim/worlds/*.world \
-   navigation-stack/PX4-Autopilot/Tools/simulation/gazebo-classic/sitl_gazebo-classic/worlds/
+cp simulation/worlds/*.world \
+   simulation/PX4-Autopilot/Tools/simulation/gazebo-classic/sitl_gazebo-classic/worlds/
 ```
 
 ## The worlds
@@ -54,7 +54,7 @@ settings). Verified: accelerometer centred on -9.8, zero accel-bias failures.
 
 **2. Do not add the Purdue campus mesh.**
 
-`Path_Planning/worlds/Purdue_map.world` loads `Purdue_map.dae` (933 MB) as both
+`simulation/map_data/Purdue_map.world` loads `Purdue_map.dae` (933 MB) as both
 visual and collision geometry. Measured on a 16-core / 14 GB machine:
 
 - **as collision** — gzserver pegged one core for 11 minutes building the ODE
@@ -84,7 +84,7 @@ delivery_lat:=40.4245982  delivery_lon:=-86.9207278
 ## The mission this world is built around
 
 Both coordinates come from the OSM extract at
-`navigation-stack/Path_Planning/worlds/map-2.osm` — the centroid of each named
+`simulation/map_data/map-2.osm` — the centroid of each named
 feature — rather than from anyone's recollection.
 
 | Point | Latitude | Longitude | Local NED |
@@ -100,7 +100,7 @@ ros2 launch vision_landing delivery.launch.py \
     delivery_lat:=40.4280586 delivery_lon:=-86.9210457
 ```
 
-**Watch out for `MAX_RANGE_M`.** `docker/.env` sets it to 500 m for hardware,
+**Watch out for `MAX_RANGE_M`.** `flight_software/docker/.env` sets it to 500 m for hardware,
 and this leg is 596 m — preflight will refuse the delivery as out of range,
 which is the check doing its job. Raise it deliberately for this route, or fly
 a nearer one.

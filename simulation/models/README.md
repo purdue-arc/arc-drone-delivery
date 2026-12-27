@@ -1,6 +1,6 @@
 # Simulation models
 
-Vendored here because `navigation-stack/PX4-Autopilot/` is gitignored, so
+Vendored here because `simulation/PX4-Autopilot/` is gitignored, so
 anything edited only inside PX4's own `models/` directory is lost on the next
 clone.
 
@@ -21,9 +21,9 @@ depending on timing. This bit us on 2026-09-04. Edit the `.jinja`, and keep the
 ## Installing
 
 ```bash
-D=navigation-stack/PX4-Autopilot/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models/typhoon_h480
-cp navigation-stack/sim/models/typhoon_h480.sdf.jinja "$D/"
-cp navigation-stack/sim/models/typhoon_h480.sdf       "$D/"
+D=simulation/PX4-Autopilot/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models/typhoon_h480
+cp simulation/models/typhoon_h480.sdf.jinja "$D/"
+cp simulation/models/typhoon_h480.sdf       "$D/"
 ```
 
 If the build still refuses, delete `$D/typhoon_h480.sdf` and let PX4 regenerate

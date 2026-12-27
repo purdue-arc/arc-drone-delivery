@@ -31,7 +31,7 @@ include_directories(include)
 # serves SITL (gazebo gst camera plugin on UDP 5600) and hardware (ZED 2i on
 # the Jetson) identically.
 #
-# src/apriltag_detector.cpp is therefore NOT built: it would be a second
+# The old apriltag_detector.cpp (now in archive/landing/vision_landing_prototypes/) was retired: it would be a second
 # publisher of /landing_target_pose, and its hardcoded intrinsics
 # (fx=fy=525, cy=240) are wrong for the 640x360 hfov=2.0 sim camera, whose
 # true values are fx=fy=205.5, cy=180 — a 2.56x focal error that corrupts
@@ -45,13 +45,14 @@ include_directories(include)
 # /arc/payload/command — mission_controller speaks /arc/winch/command.
 # Kept on disk as the reference for the simple servo-release airframe.
 #
-# src/landing_controller.cpp and src/pose_estimator.cpp are NOT built.
+# landing_controller.cpp and pose_estimator.cpp were retired to
+# archive/landing/vision_landing_prototypes/ as well.
 # Both are superseded prototypes and are unsafe to run alongside the mission
 # controller: landing_controller publishes camera-frame positions straight to
 # /fmu/in/trajectory_setpoint (wrong frame, and it fights mission_controller
 # for the vehicle), and pose_estimator is a second publisher of
 # /landing_target_pose fed by a /tag_detections topic nothing produces.
-# Kept on disk for reference only — see git history.
+# Kept for reference only, in archive/landing/vision_landing_prototypes/ (outside the build).
 
 add_executable(mission_controller src/mission_controller.cpp)
 ament_target_dependencies(mission_controller rclcpp geometry_msgs px4_msgs std_msgs nav_msgs)
@@ -85,7 +86,7 @@ ament_target_dependencies(vio_node rclcpp sensor_msgs px4_msgs cv_bridge OpenCV)
 # --- FAST-LIO2 support ------------------------------------------------------
 # The three nodes that let FAST-LIO2 run against this stack's topics without
 # any of them sitting in the flight-critical obstacle path. See each file's
-# header, and DD_Nav_WS/dd_gazebo_ws/src/fast_lio/VENDORED.md.
+# header, and flight_software/vendor/fast_lio/VENDORED.md.
 
 # Branches /livox/points into the CustomMsg FAST-LIO reads. Deliberately a
 # branch and not a replacement: the costmap's cloud never passes through it.

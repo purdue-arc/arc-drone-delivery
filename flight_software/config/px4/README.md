@@ -4,7 +4,7 @@
 > carries a **Hardware impact** section in every entry. Read that first if you
 > are picking the aircraft up after someone else worked on it.
 
-Everything in `navigation-stack/` and `landing/` is only half the aircraft. The
+Everything in `flight_software/` is only half the aircraft. The
 other half lives in the flight controller's parameter storage, and until this
 directory existed it was not written down anywhere: the gimbal routing, the AUX
 outputs the winch and hook drive, the DDS transport, and the geofence all

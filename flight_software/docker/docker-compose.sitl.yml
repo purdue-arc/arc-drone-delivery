@@ -26,7 +26,7 @@ services:
   # run offboard` for a one-off. Talks to PX4 via the xrce_agent service.
   #
   # Host side (run first — the compose xrce_agent service provides the agent):
-  #   cd navigation-stack/PX4-Autopilot && \
+  #   cd simulation/PX4-Autopilot && \
   #     PX4_GZ_MODEL_POSE='0,0,0.3,0,0,0' make px4_sitl gz_typhoon_h480
   # Teleop (interactive, needs a tty):
   #   docker compose -f docker-compose.yml -f docker-compose.sitl.yml \
@@ -50,7 +50,7 @@ services:
       RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       ROS_DISTRO: jazzy
     volumes:
-      - ../:/home/arc/arc_ws:rw
+      - ../../:/home/arc/arc_ws:rw
     restart: unless-stopped
     stop_grace_period: 3s
     command:

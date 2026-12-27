@@ -45,7 +45,7 @@
 # THE MOUNT IS A PARAMETER, NOT A CONSTANT
 #
 # The sensor sits under the airframe ("under_drone"), 0.15 m below base_link,
-# matching sim/models/typhoon_h480.sdf. That number is from the simulated
+# matching simulation/models/typhoon_h480.sdf. That number is from the simulated
 # model and has never been measured on the real aircraft. Measure it, and the
 # mount rotation, during the bench bring-up and set mount_* here — do not edit
 # the code. A wrong mount transform does not fail loudly; it puts obstacles in

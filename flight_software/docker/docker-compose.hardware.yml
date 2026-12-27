@@ -25,7 +25,7 @@
 # CALIB_FILE is mandatory: without intrinsics zed_apriltag_node logs
 # "pose disabled" and never publishes /landing_target_pose, so the mission
 # searches, finds nothing, and failsafe-lands. Generate it with:
-#   landing/zed_apriltag_streaming/scripts/zed_calib_to_yaml.py \
+#   flight_software/packages/zed_apriltag_streaming/scripts/zed_calib_to_yaml.py \
 #     --conf /usr/local/zed/settings/SN<serial>.conf \
 #     --side left --resolution HD720 -o zed2i_hd720.yaml
 # Then set CALIB_FILE to its path *inside the container*
@@ -55,7 +55,7 @@ services:
   # ZED 2i capture — encodes the left eye to H.264 and streams it to localhost,
   # where zed_apriltag_node (inside the mission container) decodes it.
   #
-  # This used to be a gst-launch line in docs/hardware/zed_streaming/README.md that an operator
+  # This used to be a gst-launch line in flight_software/docs/hardware/zed_streaming/README.md that an operator
   # typed over a serial console, aimed at a laptop over WiFi. That is fine for
   # watching video in VLC and unacceptable as a flight-critical input: nothing
   # restarted it, nothing supervised it, and the aircraft's perception depended
@@ -80,7 +80,7 @@ services:
       RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       ROS_DISTRO: jazzy
     volumes:
-      - ../:/home/arc/arc_ws:rw
+      - ../../:/home/arc/arc_ws:rw
     restart: unless-stopped
     stop_grace_period: 3s
     container_name: arc_zed_capture
@@ -136,8 +136,8 @@ services:
       REQUIRE_PLAN_TO_TRANSIT: ${REQUIRE_PLAN_TO_TRANSIT:-true}
       # Record every hardware flight.
       RECORD: ${RECORD:-true}
-      BAG_DIR: ${BAG_DIR:-/home/arc/arc_ws/bags/flight}
-      # PX4 topic names. Defaults match navigation-stack/PX4-Autopilot, which
+      BAG_DIR: ${BAG_DIR:-/home/arc/arc_ws/flight_software/bags/flight}
+      # PX4 topic names. Defaults match simulation/PX4-Autopilot, which
       # publishes UNVERSIONED names. If the aircraft's Pixhawk runs a release
       # that appends _v1/_v2, override ALL FOUR here — a partial override
       # looks exactly like a dead DDS link.
@@ -155,9 +155,9 @@ services:
   # state (require_plan_to_transit), so a missing lidar aborts the mission on
   # the pad instead of flying it unguarded.
   #
-  # NOT STARTED BY DEFAULT — the driver is not vendored in this repo. Clone
-  # livox_ros_driver2 into navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/,
-  # rebuild (`make rebuild-ws`), point LIVOX_CONFIG at your MID360 json, then
+  # NOT STARTED BY DEFAULT. The driver is vendored at
+  # flight_software/vendor/livox_ros_driver2/ and built with the rest;
+  # point LIVOX_CONFIG at your MID360 json, then
   # bring it up with `--profile lidar`. See docker/README.md.
   # --------------------------------------------------------------------------
   lidar:
@@ -176,7 +176,7 @@ services:
       RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       ROS_DISTRO: jazzy
     volumes:
-      - ../:/home/arc/arc_ws:rw
+      - ../../:/home/arc/arc_ws:rw
     restart: unless-stopped
     stop_grace_period: 3s
     container_name: arc_lidar
@@ -186,4 +186,4 @@ services:
       - -lc
       - >-
         ros2 launch livox_ros_driver2 msg_MID360_launch.py
-        user_config_path:=$${LIVOX_CONFIG:-/home/arc/arc_ws/config/livox/MID360_config.json}
+        user_config_path:=$${LIVOX_CONFIG:-/home/arc/arc_ws/flight_software/config/livox/MID360_config.json}

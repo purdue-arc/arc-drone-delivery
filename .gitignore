@@ -44,9 +44,10 @@ venv/
 
 # --- Vendored upstream trees, not part of this repo -------------------------
 # PX4-Autopilot is ~4 GB with its build output and is obtained separately.
-# The required version is pinned in navigation-stack/PX4-AUTOPILOT.md.
+# The required version is pinned in simulation/docs/px4_autopilot.md.
+simulation/PX4-Autopilot/
+# Old location, kept until everyone has moved their clone (see CHANGELOG).
 navigation-stack/PX4-Autopilot/
-navigation-stack/DD_Nav_WS/PX4-Autopilot/
 
 # --- Build artifacts --------------------------------------------------------
 *.zip
