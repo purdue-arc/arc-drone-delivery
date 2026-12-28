@@ -22,7 +22,7 @@ use_sim_time: True, which would make every TF and scan look unusably stale.
 
 In SITL the lidar cloud comes from a bridge, started separately:
   Gazebo Harmonic  gz_lidar_bridge, the `gz_lidar` compose service
-                   (`make up-sitl-gz` starts it).
+                   (`make up-gz` in simulation/ starts it).
   Gazebo Classic   gazebo_scan_bridge, which runs on the HOST against ROS 2
                    Humble (that is where the gazebo11 headers are):
     source /opt/ros/humble/setup.bash && source <hostws>/install/setup.bash

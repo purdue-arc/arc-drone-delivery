@@ -20,18 +20,24 @@ natively — Docker has been an environment isolator, not a code dependency.
 ## Where the ROS packages live (read this before debugging a build)
 
 This repo is a **monorepo, not a ROS workspace**. There is no top-level `src/`.
-The packages are at:
+The flight software's packages are at:
 
 ```
 flight_software/packages/  vision_landing, drone_nav, drone_slam,
                            zed_apriltag_streaming
 flight_software/vendor/    px4_msgs, px4_ros_com, fast_lio,
                            livox_ros_driver2, pointcloud_to_grid (skipped)
-simulation/packages/       sim-only nodes (px4_offboard)
 ```
 
-`entrypoint.sh` knows this and builds with explicit `--base-paths`. Do not run
-a bare `colcon build` in `/home/arc/arc_ws` — it will find nothing.
+The flight software's containers mount **only `flight_software/`**, at
+`/home/arc/arc_ws/flight_software`, and `entrypoint.sh` builds those two
+folders with explicit `--base-paths`. Do not run a bare `colcon build` in
+`/home/arc/arc_ws` — it will find nothing.
+
+Simulation services that run on this image (the `offboard` teleop in
+`simulation/docker/docker-compose.yml`) also mount `simulation/` and add
+`simulation/packages/` to the build with `ARC_EXTRA_BASE_PATHS`. The flight
+software itself never depends on the simulation.
 
 Two consequences worth knowing:
 
@@ -57,8 +63,7 @@ with one clear message instead of restart-looping — that is `ARC_REQUIRE_PKG`.
 |---|---|
 | `Dockerfile.jazzy` | Single base image with ROS 2 Jazzy, Micro XRCE-DDS Agent, AprilTag, all project deps |
 | `entrypoint.sh` | Container entrypoint — sources ROS, builds workspace on first run |
-| `docker-compose.yml` | Base compose with two core services: xrce_agent, mission |
-| `docker-compose.sitl.yml` | Overlay for PX4 SITL — Gazebo camera perception, WASD teleop profile |
+| `docker-compose.yml` | Base compose with two core services: xrce_agent, mission. Used on its own for SITL |
 | `docker-compose.hardware.yml` | Overlay for Tarot T960 — serial Pixhawk agent, ZED capture, delivery mission, Livox profile |
 | `.env.example` | Template for environment variables (UID, GID, TAG_SIZE_M, etc.) |
 
@@ -114,9 +119,7 @@ make up-sitl
 make logs SVC=mission
 
 # 6. Start the mission (the controller idles until told to go)
-docker compose -f docker/docker-compose.yml -f docker/docker-compose.sitl.yml \
-  exec mission bash -ic \
-  'ros2 topic pub --once /arc/mission/start std_msgs/msg/Bool "{data: true}"'
+make start
 ```
 
 The drone will arm, take off to 5 m, rotate through descending search

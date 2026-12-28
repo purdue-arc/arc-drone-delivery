@@ -1,0 +1,116 @@
+# simulation/docker/docker-compose.yml
+# ----------------------------------------------------------------------------
+# The simulation's Docker stack: the flight software's stack, unchanged, plus
+# the services that exist only for simulation. Run it from simulation/ with
+# `make up` (see simulation/Makefile).
+#
+# The dependency runs one way. This file includes the flight software's
+# compose file; the flight software knows nothing about this one. In SITL the
+# flight software runs exactly as it does on the drone, except that PX4 is
+# PX4 SITL on the host instead of a Pixhawk on a serial port.
+#
+# PX4 SITL runs on the host, in either simulator:
+#
+#   Gazebo Classic   PX4 via `make px4_sitl gazebo-classic_typhoon_h480`; the
+#                    lidar comes from gazebo_scan_bridge, run on the host
+#                    against ROS 2 Humble. `make up`.
+#   Gazebo Harmonic  PX4 via simulation/gz/run_sitl.sh; the lidar
+#                    comes from the `gz_lidar` service below, in the
+#                    container. `make up-gz`.
+#
+# PX4 SITL and Gazebo run on the host (not in a container), because Gazebo
+# needs GPU access and is heavy to containerize. The flight software's
+# xrce_agent (MicroXRCEAgent udp4 -p 8888) is the PX4 <-> ROS 2 link; PX4
+# SITL's uxrce_dds_client connects to it on localhost automatically. See
+# simulation/docs/px4_autopilot.md for getting and starting PX4.
+#
+# The mission controller starts IDLE. Fly it from flight_software/ with
+# `make start`: both folders use the project name below, so the flight
+# software's commands reach these containers.
+# ----------------------------------------------------------------------------
+
+name: arc-drone
+
+include:
+  # xrce_agent and mission. Paths in that file stay relative to its own
+  # folder, and it reads its own docker/.env.
+  - ../../flight_software/docker/docker-compose.yml
+
+# Shared by every simulation service. The image is the flight software's
+# (built by its `make build`); these services add simulation packages to it.
+x-sim-base: &sim-base
+  image: arc-drone:jazzy
+  network_mode: host
+  ipc: host
+  volumes:
+    # The two subprojects a simulation service needs, nothing else from the
+    # repo, at the same paths they have in it.
+    - ../../flight_software:/home/arc/arc_ws/flight_software:rw
+    - ../:/home/arc/arc_ws/simulation:rw
+  restart: unless-stopped
+  stop_grace_period: 3s
+
+services:
+
+  # --------------------------------------------------------------------------
+  # Gazebo Harmonic lidar: the arc_x500's Mid-360 stand-in -> /livox/points,
+  # stamped livox_frame in ROS wall time, exactly as the real driver
+  # publishes. Only for Harmonic, so behind the `gz` profile; `make up-gz`
+  # enables it. See simulation/gz/README.md.
+  #
+  # GZ_IP and GZ_PARTITION must match the host side (run_sitl.sh sets
+  # 127.0.0.1 and arc_sitl). gz-transport discovery over host networking only
+  # finds peers on the same interface, and only in the same partition, whose
+  # default includes the username: `arc` here, someone else on the host.
+  # --------------------------------------------------------------------------
+  gz_lidar:
+    <<: *sim-base
+    profiles: ["gz"]
+    container_name: arc_gz_lidar
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      ROS_DISTRO: jazzy
+      GZ_IP: 127.0.0.1
+      GZ_PARTITION: ${GZ_PARTITION:-arc_sitl}
+      ARC_REQUIRE_PKG: gz_lidar_bridge
+      # gz_lidar_bridge is a simulation package: build it as well as the
+      # flight software (flight_software/docker/entrypoint.sh).
+      ARC_EXTRA_BASE_PATHS: /home/arc/arc_ws/simulation/packages
+    # GZ_RENDER_ENGINE must be the value run_sitl.sh was started with (ogre2
+    # by default, ogre for a GPU on a UTM VM): ogre's lidar rays are one
+    # sample off and the bridge corrects that only when told.
+    command:
+      - ros2
+      - run
+      - gz_lidar_bridge
+      - gz_lidar_bridge
+      - --ros-args
+      - -p
+      - render_engine:=${GZ_RENDER_ENGINE:-ogre2}
+
+  # --------------------------------------------------------------------------
+  # WASD offboard sim (px4_offboard velocity_control FSM node).
+  # Not started by default: `make teleop` starts it and opens the keyboard
+  # control. Talks to PX4 via the xrce_agent service.
+  #
+  # Host side (run first; the xrce_agent service provides the agent):
+  #   simulation/gz/run_sitl.sh
+  # (PX4 has no gz_typhoon_h480; the Harmonic aircraft is arc_x500.)
+  # --------------------------------------------------------------------------
+  offboard:
+    <<: *sim-base
+    profiles: ["wasd"]
+    container_name: arc_offboard
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      ROS_DISTRO: jazzy
+      # px4_offboard is a simulation package: build it as well as the flight
+      # software (flight_software/docker/entrypoint.sh).
+      ARC_EXTRA_BASE_PATHS: /home/arc/arc_ws/simulation/packages
+    command:
+      - ros2
+      - run
+      - px4_offboard
+      - velocity_control

@@ -6,16 +6,17 @@
 # WHY THIS IS NOT A PLAIN `colcon build`
 #
 # This repo is a monorepo, not a ROS workspace. There is no top-level `src/`:
-# the ROS packages live at
+# the flight software's ROS packages live at
 #   flight_software/packages/  (vision_landing, drone_nav, drone_slam,
 #                               zed_apriltag_streaming)
 #   flight_software/vendor/    (px4_msgs, px4_ros_com, fast_lio, …)
-#   simulation/packages/       (sim-only nodes, e.g. px4_offboard)
-# The whole repo is mounted at /home/arc/arc_ws, because the SITL setup
-# builds simulation/packages/ as well as the flight software.
-# Nothing else in the repo is scanned, because only these paths are passed.
-# (archive/ also carries a COLCON_IGNORE, as it holds retired packages that
-# would break a bare `colcon build` run from the repo root.)
+# The flight software's containers mount only flight_software/, at
+# /home/arc/arc_ws/flight_software, and build only these two folders.
+#
+# Other subprojects that run on this image add their own package folders
+# through ARC_EXTRA_BASE_PATHS (space-separated container paths). The
+# simulation's services set it to their simulation/packages/ mount, so the
+# flight software never needs to know the simulation exists.
 #
 # The previous version of this script looked for ${WS}/src, never found it,
 # skipped the build, and then sourced whatever install/ happened to be sitting
@@ -38,8 +39,17 @@ REPO="/home/arc/arc_ws"
 BASE_PATHS=(
     "${REPO}/flight_software/packages"
     "${REPO}/flight_software/vendor"
-    "${REPO}/simulation/packages"
 )
+# Extra package folders from the service that started this container.
+# A path that is set but missing is an error, not a silent skip: the
+# service asked for packages it would otherwise run without.
+for extra in ${ARC_EXTRA_BASE_PATHS:-}; do
+    if [ ! -d "${extra}" ]; then
+        echo "[entrypoint] ERROR: ARC_EXTRA_BASE_PATHS names ${extra}, which is not mounted." >&2
+        exit 1
+    fi
+    BASE_PATHS+=("${extra}")
+done
 
 # Build output lives OUTSIDE the bind mount by default. The host tree carries
 # build/ and install/ directories from native host builds against a different

@@ -5,7 +5,6 @@
 # Common workflows:
 #   make build               # build the arc-drone:jazzy image
 #   make up-sitl             # bring up containers for SITL mode (Gazebo Classic)
-#   make up-sitl-gz          # same, against Gazebo Harmonic (simulation/gz/run_sitl.sh)
 #   make up-hw               # bring up for hardware mode (Tarot T960 + Pixhawk)
 #   make start               # start the mission (arms and flies!)
 #   make abort               # abort into PX4 AUTO.LAND
@@ -14,23 +13,25 @@
 #   make shell SVC=mission   # interactive bash inside a service
 #   make clean               # remove containers + volumes + dangling images
 #
-# MODE selects which overlay the inspection targets talk to (sitl|hw).
+# MODE selects which compose files the inspection targets talk to (sitl|hw).
 # It defaults to sitl; use `make logs MODE=hw SVC=mission` on the drone.
+# In SITL the flight software runs unchanged against PX4 SITL on the host;
+# the simulation-only services live in simulation/ (its own Makefile).
 # ----------------------------------------------------------------------------
 
 DOCKER_DIR := docker
 COMPOSE := docker compose -f $(DOCKER_DIR)/docker-compose.yml
-COMPOSE_SITL := $(COMPOSE) -f $(DOCKER_DIR)/docker-compose.sitl.yml
 COMPOSE_HW := $(COMPOSE) -f $(DOCKER_DIR)/docker-compose.hardware.yml
 
-# Which overlay the inspection/dev targets use. Overlays also carry the
-# environment-specific settings (RTP port, tag size, calibration), so the
-# right one must be selected for exec/logs to address the running stack.
+# Which compose files the inspection/dev targets use. The hardware overlay
+# also carries the environment-specific settings (RTP port, tag size,
+# calibration), so the right one must be selected for exec/logs to address
+# the running stack.
 MODE ?= sitl
 ifeq ($(MODE),hw)
 COMPOSE_ACTIVE := $(COMPOSE_HW)
 else
-COMPOSE_ACTIVE := $(COMPOSE_SITL)
+COMPOSE_ACTIVE := $(COMPOSE)
 endif
 
 # Default service for shell/logs/restart targets if SVC isn't set
@@ -43,7 +44,6 @@ help:
 	@echo "Build & lifecycle:"
 	@echo "  make build              Build arc-drone:jazzy image"
 	@echo "  make up-sitl            Start containers in SITL mode (Gazebo Classic)"
-	@echo "  make up-sitl-gz         Start containers in SITL mode (Gazebo Harmonic)"
 	@echo "  make up-hw              Start containers in hardware mode"
 	@echo "  make down               Stop all containers"
 	@echo "  make clean              Remove containers, volumes, dangling images"
@@ -82,25 +82,12 @@ up-sitl:
 	@echo "    Make sure PX4 SITL (Gazebo Classic) is already running on the host:"
 	@echo "    cd simulation/PX4-Autopilot && \\"
 	@echo "      PX4_SITL_WORLD=apriltag_landing make px4_sitl gazebo-classic_typhoon_h480"
-	$(COMPOSE_SITL) up -d
+	$(COMPOSE) up -d
 	@echo ""
 	@echo "Watch mission:    make logs SVC=mission"
 	@echo "Fly it:           make start"
 	@echo "Stop everything:  make down"
-
-# Same stack against Gazebo Harmonic, plus the in-container lidar bridge
-# (the `gz` profile). PX4 + Harmonic run on the host via run_sitl.sh.
-.PHONY: up-sitl-gz
-up-sitl-gz:
-	@echo "==> Starting arc-drone in SITL mode (Gazebo Harmonic)"
-	@echo "    Make sure PX4 SITL is already running on the host:"
-	@echo "    simulation/gz/run_sitl.sh [apriltag_landing|purdue_campus]   (from the repo root)"
-	$(COMPOSE_SITL) --profile gz up -d
-	@echo ""
-	@echo "Watch mission:    make logs SVC=mission"
-	@echo "Watch lidar:      make logs SVC=gz_lidar"
-	@echo "Fly it:           make start"
-	@echo "Stop everything:  make down"
+	@echo "Gazebo Harmonic, WASD teleop and other simulation services: simulation/Makefile"
 
 .PHONY: up-hw
 up-hw:
@@ -114,10 +101,11 @@ up-hw:
 	@echo "Fly it:           make start MODE=hw"
 
 .PHONY: down
-# --profile '*' so profile-gated services (gz_lidar, lidar, offboard) stop
-# too; without it `down` leaves them running.
+# --profile '*' so profile-gated services (lidar) stop too, and
+# --remove-orphans so containers that simulation/ started in the same project
+# (gz_lidar, offboard, ...) stop as well: `make down` here stops everything.
 down:
-	$(COMPOSE_ACTIVE) --profile '*' down
+	$(COMPOSE_ACTIVE) --profile '*' down --remove-orphans
 
 .PHONY: clean
 clean: down

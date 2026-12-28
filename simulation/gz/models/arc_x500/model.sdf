@@ -20,7 +20,7 @@
 
   The lidar <pose> must match mount_* in
   vision_landing/launch/livox_mid360.launch.py, and the sensor as bolted to the
-  aircraft. flight_software/scripts/check_lidar_mount.py checks the first two.
+  aircraft. simulation/scripts/check_lidar_mount.py checks the first two.
 
   PX4 attaches to this model as airframe 4019 (gz_x500_gimbal): the x500's
   mixer and tuning plus the gimbal parameters. Started by ../../run_sitl.sh.

@@ -12,15 +12,22 @@
 #   - hardware: the zed_apriltag service in docker-compose.hardware.yml,
 #     which publishes /landing_target_pose from the ZED H.264 stream
 #
-# Run with one of the override files:
-#   docker compose -f docker-compose.yml -f docker-compose.sitl.yml up
+# Run on its own against PX4 SITL, or with the hardware overlay:
+#   docker compose -f docker-compose.yml up
 #   docker compose -f docker-compose.yml -f docker-compose.hardware.yml up
+# (or `make up-sitl` / `make up-hw` from flight_software/). The simulation's
+# extra services are in simulation/docker/docker-compose.yml, which includes
+# this file; this file never refers to it.
 #
 # The mission controller stays IDLE until the operator starts it:
 #   docker compose exec mission bash -ic \
 #     'ros2 topic pub --once /arc/mission/start std_msgs/msg/Bool "{data: true}"'
 # Publishing {data: false} mid-flight aborts into a PX4 AUTO.LAND failsafe.
 # ----------------------------------------------------------------------------
+
+# Fixed, so this stack is the same project whichever folder starts it
+# (simulation/ includes this file) and `make start` reaches it from either.
+name: arc-drone
 
 # YAML anchor — shared config inherited by every service
 x-arc-base: &arc-base
@@ -46,8 +53,10 @@ x-arc-base: &arc-base
     ROS_DISTRO: jazzy
     DISPLAY: ${DISPLAY:-:0}
   volumes:
-    # Mount the workspace at /home/arc/arc_ws (matches Dockerfile WORKDIR)
-    - ../../:/home/arc/arc_ws:rw
+    # Mount only the flight software, at the same path it has in the repo, so
+    # container paths read /home/arc/arc_ws/flight_software/... either way.
+    # Simulation services mount more; see simulation/docker/docker-compose.yml.
+    - ../:/home/arc/arc_ws/flight_software:rw
     # X11 socket for any GUI tools (rviz, rqt) launched via docker compose run
     - /tmp/.X11-unix:/tmp/.X11-unix
   restart: unless-stopped

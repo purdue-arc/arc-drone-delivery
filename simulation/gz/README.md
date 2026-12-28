@@ -42,7 +42,7 @@ container as the `gz_lidar` service. Nothing needs ROS on the host.
    ```bash
    cd simulation/PX4-Autopilot && make px4_sitl
    ```
-4. Build the container image: `make build` from the repo root.
+4. Build the container image: `make build` from `simulation/`.
 
 ## Fly it
 
@@ -50,13 +50,13 @@ container as the `gz_lidar` service. Nothing needs ROS on the host.
 # Terminal 1: PX4 + Gazebo (add HEADLESS=1 to skip the 3D window)
 simulation/gz/run_sitl.sh apriltag_landing    # or purdue_campus
 
-# Terminal 2: the flight stack, plus the lidar bridge
-make up-sitl-gz
+# Terminal 2, from simulation/: the flight stack, plus the lidar bridge
+make up-gz
 make logs SVC=mission
-make start
+cd ../flight_software && make start    # mission commands are the flight software's
 ```
 
-`make down` stops everything, including `gz_lidar`.
+`make down` (from either folder) stops everything, including `gz_lidar`.
 
 `run_sitl.sh` sets `NAV_DLL_ACT 0` and `COM_RC_IN_MODE 4` once PX4 has booted,
 so SITL arms without a ground station or an RC transmitter. Those are SITL
@@ -106,7 +106,7 @@ each command. `px4-gimbal status` from `rootfs/` should show
 `Primary control: 1/1`, and PX4 logs "Configured primary gimbal control ...
 to 1/1" when the mission starts.
 
-**The lidar mount is in four files now.** `flight_software/scripts/check_lidar_mount.py`
+**The lidar mount is in four files now.** `simulation/scripts/check_lidar_mount.py`
 compares all of them.
 
 ## Verified so far (2026-10-03, ARM VM, no GPU, software rendering)
@@ -124,7 +124,7 @@ compares all of them.
   10 m.
 
 - At PX4 `09cb22f799`, in Docker: one full search-and-land mission on
-  `apriltag_landing` (`make up-sitl-gz`, `make start`). The tag was found on
+  `apriltag_landing` (`make up-gz`, `make start`). The tag was found on
   the first scan from 5 m, and the aircraft landed 9 cm from the pad centre.
 
 **Not yet verified:** the mission on `purdue_campus`; the lidar seeing the campus buildings (they are `<polyline>` extrusions, which

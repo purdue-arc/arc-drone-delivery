@@ -6,7 +6,7 @@
 #   HEADLESS=1 simulation/gz/run_sitl.sh purdue_campus
 #   GZ_RENDER_ENGINE=ogre simulation/gz/run_sitl.sh   # see below
 #
-# Then, in another terminal, from flight_software/: make up-sitl-gz
+# Then, in another terminal, from simulation/: make up-gz
 #
 # WHY A SCRIPT INSTEAD OF `make px4_sitl gz_<model>`
 #

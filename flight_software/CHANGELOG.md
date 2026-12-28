@@ -311,12 +311,12 @@ reference until Harmonic has earned it.
   container, the host user outside), so without it the container bridge
   never received a scan, silently.
 - **New compose service `gz_lidar`** (profile `gz`) in
-  `docker-compose.sitl.yml`, and **`make up-sitl-gz`**, which starts the stack
-  with it. `make down` now passes `--profile '*'`, so it also stops
-  profile-gated services (`gz_lidar`, `lidar`, `offboard`), which it
-  previously left running.
-- **`scripts/check_lidar_mount.py`** now checks the Harmonic model too (four
-  files).
+  `simulation/docker/docker-compose.yml`, and **`make up-gz`** (in
+  `simulation/`), which starts the stack with it. `make down` now passes
+  `--profile '*'`, so it also stops profile-gated services (`gz_lidar`,
+  `lidar`, `offboard`), which it previously left running.
+- **`simulation/scripts/check_lidar_mount.py`** now checks the Harmonic model
+  too (four files).
 - PX4 version recorded in `simulation/docs/px4_autopilot.md`: `main` at
   `09cb22f7996362a58aef3426b57dda8b67151cd9` (2026-03-17). No PX4 release
   matches the vendored `px4_msgs` (v1.16.2 was tried first: its
@@ -356,7 +356,7 @@ was. Neither is the Tarot T960.
 On an ARM (aarch64) Ubuntu 22.04 VM with no GPU, Gazebo Sim 8.15. The first
 four points were checked at PX4 v1.16.2, the mission flight at `09cb22f799`:
 - **One full search-and-land mission on `apriltag_landing`, in Docker**
-  (`make up-sitl-gz`, `make start`): armed in OFFBOARD, took off to 5 m, found
+  (`make up-gz`, `make start`): armed in OFFBOARD, took off to 5 m, found
   the tag on the first scan at level 0 (gimbal -80 deg), flew to it and landed
   9 cm from the pad centre. Before the `gimbal_bridge` fix the same flight
   searched for 180 s and failsafe-landed; the gimbal reported 0 deg pitch.
