@@ -3,13 +3,6 @@ build/
 install/
 log/
 
-# Node.js
-node_modules/
-.pnpm-store/
-dist/
-.solid/
-.output/
-
 # IDE (shared extension recommendations are kept; personal settings are not)
 **/.vscode/*
 !**/.vscode/extensions.json
@@ -42,16 +35,12 @@ venv/
 .env.local
 .env.*.local
 
-# --- Vendored upstream trees, not part of this repo -------------------------
-# PX4-Autopilot is ~4 GB with its build output and is obtained separately.
-# The required version is pinned in simulation/docs/px4_autopilot.md.
-simulation/PX4-Autopilot/
-# Old location, kept until everyone has moved their clone (see CHANGELOG).
-navigation-stack/PX4-Autopilot/
-
 # --- Build artifacts --------------------------------------------------------
 *.zip
 
-# --- Flight logs ------------------------------------------------------------
-# Bags are large and per-flight. Archive the ones that matter outside git.
-bags/
+# Rules for one subproject live in that subproject's own .gitignore.
+
+# --- Old locations, kept until everyone has moved their files (see the
+# flight_software CHANGELOG) -------------------------------------------------
+/navigation-stack/PX4-Autopilot/
+/bags/
