@@ -177,7 +177,7 @@ layers:
       - name: pointcloud_to_grid
         desc: "Alternative cloud → occupancy grid. Needs `pcl_ros`, which is not in the image; excluded from the build."
         status: hold
-      - name: archive/simple_odometry
+      - name: archive/flight_software/packages/simple_odometry
         desc: "Earlier PX4 → TF publisher, superseded by `drone_nav`. Retired to `archive/`."
         status: dead
 
@@ -258,21 +258,9 @@ layers:
       simulation. The world uses OSM footprints instead.
 
   - id: L8
-    name: "Research & prototypes"
-    what: "Standalone work, not part of any running configuration."
+    name: "Onboarding"
+    what: "Material for new members, not part of any running configuration."
     components:
-      - name: sandbox/path_planning/
-        desc: "C++ implementations of A*, D* and Dijkstra. (The OSM extract the simulation world and both delivery routes are derived from lives in simulation/map_data/.)"
-        status: hold
-      - name: sandbox/realsense_obstacle_avoidance/
-        desc: "Intel RealSense obstacle detection, C++ / Visual Studio, Windows. Predates the Livox decision."
-        status: hold
-      - name: sandbox/octree_generator/
-        desc: "Python scripts building octree representations from OSM data."
-        status: hold
-      - name: sandbox/avoidance_viz/
-        desc: "Visualisation tool for checking avoidance behaviour offline."
-        status: hold
       - name: docs/onboarding/
         desc: "Tutorial material for new members: git, ROS 2 basics, Gazebo, publishers and subscribers."
         status: hold
@@ -281,11 +269,23 @@ layers:
     name: "Retired"
     what: "On disk, excluded from the build on purpose."
     components:
-      - name: archive/landing/
+      - name: archive/flight_software/packages/
         desc: "`arc_landing`, the previous landing state machine built on MAVROS (superseded when the stack moved to a direct flight-controller link), plus the retired vision_landing prototypes `apriltag_detector`, `landing_controller` and `pose_estimator`. `archive/` carries a `COLCON_IGNORE`."
         status: dead
-      - name: archive/simple_odometry, archive/drone_delivery_sim/
+      - name: archive/flight_software/packages/simple_odometry, archive/simulation/drone_delivery_sim/
         desc: "The early PX4 → TF publisher, and the older manual Gazebo Harmonic + Nav2 workflow from the DroneDeliverySim import. Nothing in the Docker setup uses either."
+        status: dead
+      - name: archive/flight_software/path_planning/
+        desc: "C++ implementations of A*, D* and Dijkstra. Two versions, kept as one folder with the first in git history. Flight route planning is Nav2's job."
+        status: dead
+      - name: archive/flight_software/realsense_obstacle_avoidance/
+        desc: "Intel RealSense obstacle detection, C++ / Visual Studio, Windows. Predates the Livox decision."
+        status: dead
+      - name: archive/flight_software/octree_generator/
+        desc: "Python scripts building octree representations from OSM data."
+        status: dead
+      - name: archive/flight_software/avoidance_viz/
+        desc: "Visualisation tool for checking avoidance behaviour offline. Does not run: it imports a Python module that is not in the repo."
         status: dead
       - name: dd_gazebo
         desc: "Earlier simulation package; deleted from the working tree, still in git history."

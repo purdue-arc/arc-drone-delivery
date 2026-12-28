@@ -31,7 +31,7 @@ include_directories(include)
 # serves SITL (gazebo gst camera plugin on UDP 5600) and hardware (ZED 2i on
 # the Jetson) identically.
 #
-# The old apriltag_detector.cpp (now in archive/landing/vision_landing_prototypes/) was retired: it would be a second
+# The old apriltag_detector.cpp (now in archive/flight_software/packages/vision_landing_prototypes/) was retired: it would be a second
 # publisher of /landing_target_pose, and its hardcoded intrinsics
 # (fx=fy=525, cy=240) are wrong for the 640x360 hfov=2.0 sim camera, whose
 # true values are fx=fy=205.5, cy=180 — a 2.56x focal error that corrupts
@@ -46,13 +46,13 @@ include_directories(include)
 # Kept on disk as the reference for the simple servo-release airframe.
 #
 # landing_controller.cpp and pose_estimator.cpp were retired to
-# archive/landing/vision_landing_prototypes/ as well.
+# archive/flight_software/packages/vision_landing_prototypes/ as well.
 # Both are superseded prototypes and are unsafe to run alongside the mission
 # controller: landing_controller publishes camera-frame positions straight to
 # /fmu/in/trajectory_setpoint (wrong frame, and it fights mission_controller
 # for the vehicle), and pose_estimator is a second publisher of
 # /landing_target_pose fed by a /tag_detections topic nothing produces.
-# Kept for reference only, in archive/landing/vision_landing_prototypes/ (outside the build).
+# Kept for reference only, in archive/flight_software/packages/vision_landing_prototypes/ (outside the build).
 
 add_executable(mission_controller src/mission_controller.cpp)
 ament_target_dependencies(mission_controller rclcpp geometry_msgs px4_msgs std_msgs nav_msgs)

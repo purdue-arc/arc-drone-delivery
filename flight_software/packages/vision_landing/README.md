@@ -2,7 +2,7 @@
 
 Autonomous AprilTag search and precision landing. This is **the** mission
 stack for the drone (uXRCE-DDS end-to-end — MAVROS has been dropped; the old
-MAVROS FSM is retired to `archive/landing/arc_landing/`).
+MAVROS FSM is retired to `archive/flight_software/packages/arc_landing/`).
 
 ## Architecture — one code path, sim and hardware
 
@@ -39,7 +39,7 @@ Three nodes, launched together by `landing_pipeline.launch.py`:
 | `mission_controller` | `vision_landing` | Search + precision-landing FSM |
 
 > `apriltag_detector`, `landing_controller`, and `pose_estimator` were
-> retired to `archive/landing/vision_landing_prototypes/`. They are superseded prototypes that would each
+> retired to `archive/flight_software/packages/vision_landing_prototypes/`. They are superseded prototypes that would each
 > publish onto a topic another node already owns. See `CMakeLists.txt`.
 > `src/payload_bridge.cpp` is kept here but **not built** (superseded by
 > `winch_bridge`).
