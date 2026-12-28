@@ -35,7 +35,7 @@ folders with explicit `--base-paths`. Do not run a bare `colcon build` in
 `/home/arc/arc_ws` — it will find nothing.
 
 Simulation services that run on this image (the `offboard` teleop in
-`docker-compose.sitl.yml`) mount the whole repo and add
+`simulation/docker/docker-compose.yml`) also mount `simulation/` and add
 `simulation/packages/` to the build with `ARC_EXTRA_BASE_PATHS`. The flight
 software itself never depends on the simulation.
 
@@ -63,8 +63,7 @@ with one clear message instead of restart-looping — that is `ARC_REQUIRE_PKG`.
 |---|---|
 | `Dockerfile.jazzy` | Single base image with ROS 2 Jazzy, Micro XRCE-DDS Agent, AprilTag, all project deps |
 | `entrypoint.sh` | Container entrypoint — sources ROS, builds workspace on first run |
-| `docker-compose.yml` | Base compose with two core services: xrce_agent, mission |
-| `docker-compose.sitl.yml` | Overlay for PX4 SITL — Gazebo camera perception, WASD teleop profile |
+| `docker-compose.yml` | Base compose with two core services: xrce_agent, mission. Used on its own for SITL |
 | `docker-compose.hardware.yml` | Overlay for Tarot T960 — serial Pixhawk agent, ZED capture, delivery mission, Livox profile |
 | `.env.example` | Template for environment variables (UID, GID, TAG_SIZE_M, etc.) |
 
@@ -120,9 +119,7 @@ make up-sitl
 make logs SVC=mission
 
 # 6. Start the mission (the controller idles until told to go)
-docker compose -f docker/docker-compose.yml -f docker/docker-compose.sitl.yml \
-  exec mission bash -ic \
-  'ros2 topic pub --once /arc/mission/start std_msgs/msg/Bool "{data: true}"'
+make start
 ```
 
 The drone will arm, take off to 5 m, rotate through descending search

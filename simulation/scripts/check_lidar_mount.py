@@ -14,8 +14,8 @@ the wrong place and says nothing." This is the thing that checks it.
 Exit 0 and print OK when all three agree within TOLERANCE; otherwise print a
 table of mismatches and exit 1. Exit 2 if a file cannot be read or parsed.
 
-Usage (from flight_software/):
-  python3 scripts/check_lidar_mount.py
+Usage (from simulation/):
+  make check-lidar-mount        (or: python3 scripts/check_lidar_mount.py)
 """
 
 import ast
@@ -23,7 +23,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]  # repo root (this file is in flight_software/scripts/)
+REPO = Path(__file__).resolve().parents[2]  # repo root (this file is in simulation/scripts/)
 MODELS = REPO / 'simulation' / 'models'
 SDF_JINJA = MODELS / 'typhoon_h480.sdf.jinja'
 SDF = MODELS / 'typhoon_h480.sdf'
