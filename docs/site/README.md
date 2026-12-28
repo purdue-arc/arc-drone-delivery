@@ -6,7 +6,7 @@ Readiness Review, Flight Software Logbook), plus an index page linking
 them, as a small static site. The build also copies in `drone_delivery_hub.html`
 (the standalone dashboard, kept in this folder) verbatim, so it's part of the same
 deployed site. `.github/workflows/docs.yml` rebuilds and deploys the whole
-thing to GitHub Pages automatically on every push that touches `CHANGELOG.md`
+thing to GitHub Pages automatically on every push that touches `flight_software/CHANGELOG.md`
 or this folder — there is no dependency on anyone (or Claude) manually
 republishing anything.
 
@@ -55,7 +55,7 @@ or two. That's the whole point.
 
 ```bash
 pip install -r docs/site/requirements.txt
-python3 docs/site/generate.py            # reads CHANGELOG.md at the repo root, writes dist/
+python3 docs/site/generate.py            # reads flight_software/CHANGELOG.md, writes dist/
 open docs/site/dist/index.html           # or just double-click it
 ```
 
@@ -65,8 +65,8 @@ against a different changelog or want the output somewhere else.
 ## One-time repo setup
 
 1. Commit this `docs/site/` folder (including `drone_delivery_hub.html`) and
-   `.github/workflows/docs.yml`. The generator expects `CHANGELOG.md` at
-   the repo root, two levels above this folder.
+   `.github/workflows/docs.yml`. The generator expects the changelog at
+   `flight_software/CHANGELOG.md`.
 2. In the repo's **Settings → Pages**, set **Source** to **GitHub
    Actions**. (If you're not sure whether this is already set, just push —
    the workflow will fail with a clear error on the deploy step if it
