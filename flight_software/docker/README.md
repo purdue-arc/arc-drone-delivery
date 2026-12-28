@@ -20,18 +20,24 @@ natively — Docker has been an environment isolator, not a code dependency.
 ## Where the ROS packages live (read this before debugging a build)
 
 This repo is a **monorepo, not a ROS workspace**. There is no top-level `src/`.
-The packages are at:
+The flight software's packages are at:
 
 ```
 flight_software/packages/  vision_landing, drone_nav, drone_slam,
                            zed_apriltag_streaming
 flight_software/vendor/    px4_msgs, px4_ros_com, fast_lio,
                            livox_ros_driver2, pointcloud_to_grid (skipped)
-simulation/packages/       sim-only nodes (px4_offboard)
 ```
 
-`entrypoint.sh` knows this and builds with explicit `--base-paths`. Do not run
-a bare `colcon build` in `/home/arc/arc_ws` — it will find nothing.
+The flight software's containers mount **only `flight_software/`**, at
+`/home/arc/arc_ws/flight_software`, and `entrypoint.sh` builds those two
+folders with explicit `--base-paths`. Do not run a bare `colcon build` in
+`/home/arc/arc_ws` — it will find nothing.
+
+Simulation services that run on this image (the `offboard` teleop in
+`docker-compose.sitl.yml`) mount the whole repo and add
+`simulation/packages/` to the build with `ARC_EXTRA_BASE_PATHS`. The flight
+software itself never depends on the simulation.
 
 Two consequences worth knowing:
 

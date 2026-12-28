@@ -29,7 +29,7 @@
 #     --conf /usr/local/zed/settings/SN<serial>.conf \
 #     --side left --resolution HD720 -o zed2i_hd720.yaml
 # Then set CALIB_FILE to its path *inside the container*
-# (the repo is mounted at /home/arc/arc_ws).
+# (flight_software/ is mounted at /home/arc/arc_ws/flight_software).
 #
 # Usage:
 #   docker compose -f docker-compose.yml -f docker-compose.hardware.yml up
@@ -80,7 +80,7 @@ services:
       RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       ROS_DISTRO: jazzy
     volumes:
-      - ../../:/home/arc/arc_ws:rw
+      - ../:/home/arc/arc_ws/flight_software:rw
     restart: unless-stopped
     stop_grace_period: 3s
     container_name: arc_zed_capture
@@ -176,7 +176,7 @@ services:
       RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       ROS_DISTRO: jazzy
     volumes:
-      - ../../:/home/arc/arc_ws:rw
+      - ../:/home/arc/arc_ws/flight_software:rw
     restart: unless-stopped
     stop_grace_period: 3s
     container_name: arc_lidar

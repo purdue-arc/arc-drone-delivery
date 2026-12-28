@@ -49,6 +49,9 @@ services:
       ROS_DOMAIN_ID: 0
       RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       ROS_DISTRO: jazzy
+      # px4_offboard is a simulation package: build it as well as the flight
+      # software (entrypoint.sh). Needs the whole repo mounted, below.
+      ARC_EXTRA_BASE_PATHS: /home/arc/arc_ws/simulation/packages
     volumes:
       - ../../:/home/arc/arc_ws:rw
     restart: unless-stopped
