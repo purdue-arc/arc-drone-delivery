@@ -3,7 +3,7 @@ name: Build & deploy flight docs
 # Rebuilds the three flight-docs pages (Software Stack Reference, Flight
 # Readiness Review, Flight Software Logbook) plus their index, and deploys
 # them, along with a copy of drone_delivery_hub.html, to GitHub Pages,
-# whenever CHANGELOG.md or docs/site/ (which holds the hub page) changes on the default
+# whenever flight_software/CHANGELOG.md or docs/site/ (which holds the hub page) changes on the default
 # branch. Also runnable by hand from the Actions tab.
 #
 # One-time setup this workflow can't do for you: in the repo's Settings →
@@ -18,7 +18,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "CHANGELOG.md"
+      - "flight_software/CHANGELOG.md"
       - "docs/site/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch: {}
@@ -48,7 +48,7 @@ jobs:
         run: pip install -r docs/site/requirements.txt
 
       - name: Generate site
-        run: python docs/site/generate.py --changelog CHANGELOG.md --out docs/site/dist
+        run: python docs/site/generate.py --changelog flight_software/CHANGELOG.md --out docs/site/dist
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

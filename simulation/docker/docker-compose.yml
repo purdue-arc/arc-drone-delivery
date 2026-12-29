@@ -1,0 +1,70 @@
+# simulation/docker/docker-compose.yml
+# ----------------------------------------------------------------------------
+# The simulation's Docker stack: the flight software's stack, unchanged, plus
+# the services that exist only for simulation. Run it from simulation/ with
+# `make up` (see simulation/Makefile).
+#
+# The dependency runs one way. This file includes the flight software's
+# compose file; the flight software knows nothing about this one. In SITL the
+# flight software runs exactly as it does on the drone, except that PX4 is
+# PX4 SITL on the host instead of a Pixhawk on a serial port.
+#
+# PX4 SITL and Gazebo run on the host (not in a container), because Gazebo
+# needs GPU access and is heavy to containerize. The flight software's
+# xrce_agent (MicroXRCEAgent udp4 -p 8888) is the PX4 <-> ROS 2 link; PX4
+# SITL's uxrce_dds_client connects to it on localhost automatically. See
+# simulation/docs/px4_autopilot.md for getting and starting PX4.
+#
+# The mission controller starts IDLE. Fly it from flight_software/ with
+# `make start`: both folders use the project name below, so the flight
+# software's commands reach these containers.
+# ----------------------------------------------------------------------------
+
+name: arc-drone
+
+include:
+  # xrce_agent and mission. Paths in that file stay relative to its own
+  # folder, and it reads its own docker/.env.
+  - ../../flight_software/docker/docker-compose.yml
+
+# Shared by every simulation service. The image is the flight software's
+# (built by its `make build`); these services add simulation packages to it.
+x-sim-base: &sim-base
+  image: arc-drone:jazzy
+  network_mode: host
+  ipc: host
+  volumes:
+    # The two subprojects a simulation service needs, nothing else from the
+    # repo, at the same paths they have in it.
+    - ../../flight_software:/home/arc/arc_ws/flight_software:rw
+    - ../:/home/arc/arc_ws/simulation:rw
+  restart: unless-stopped
+  stop_grace_period: 3s
+
+services:
+
+  # --------------------------------------------------------------------------
+  # WASD offboard sim (px4_offboard velocity_control FSM node).
+  # Not started by default: `make teleop` starts it and opens the keyboard
+  # control. Talks to PX4 via the xrce_agent service.
+  #
+  # Host side (run first; the xrce_agent service provides the agent):
+  #   cd simulation/PX4-Autopilot && \
+  #     PX4_GZ_MODEL_POSE='0,0,0.3,0,0,0' make px4_sitl gz_typhoon_h480
+  # --------------------------------------------------------------------------
+  offboard:
+    <<: *sim-base
+    profiles: ["wasd"]
+    container_name: arc_offboard
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      ROS_DISTRO: jazzy
+      # px4_offboard is a simulation package: build it as well as the flight
+      # software (flight_software/docker/entrypoint.sh).
+      ARC_EXTRA_BASE_PATHS: /home/arc/arc_ws/simulation/packages
+    command:
+      - ros2
+      - run
+      - px4_offboard
+      - velocity_control
