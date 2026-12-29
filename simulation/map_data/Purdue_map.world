@@ -7,6 +7,11 @@
     <include>
       <uri>model://sun</uri>
     </include>
+    <!-- Purdue_map.dae is found through GAZEBO_RESOURCE_PATH, so add this
+         folder to it before starting Gazebo (from the repo root):
+           export GAZEBO_RESOURCE_PATH=$GAZEBO_RESOURCE_PATH:$(pwd)/simulation/map_data
+         Do not fly in this world: see simulation/worlds/README.md, and use
+         simulation/worlds/purdue_campus.world instead. -->
     <model name="my_mesh">
       <pose>0 0 0  0 0 0</pose>
       <static>true</static>
@@ -15,7 +20,7 @@
         <visual name="visual">
           <geometry>
             <mesh>
-              <uri>file:///home/raghav/Documents/arc-drone-delivery/simulation/map_data/Purdue_map.dae</uri>
+              <uri>Purdue_map.dae</uri>
             </mesh>
           </geometry>
         </visual>
@@ -23,7 +28,7 @@
         <collision name="collision">
           <geometry>
             <mesh>
-              <uri>file:///home/raghav/Documents/arc-drone-delivery/simulation/map_data/Purdue_map.dae</uri>
+              <uri>Purdue_map.dae</uri>
             </mesh>
           </geometry>
         </collision>
