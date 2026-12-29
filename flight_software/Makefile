@@ -197,8 +197,12 @@ check-px4-topics:
 
 # Unit tests for the coordinate transforms that place the aircraft.
 .PHONY: test
+# colcon needs to be told where the packages are (this repo has no src/; see
+# docker/entrypoint.sh), or it finds none and reports 0 tests as a pass.
 test:
-	$(COMPOSE_ACTIVE) exec $(SVC) bash -lc \
-		'cd $${ARC_WS_BUILD:-/home/arc/build_ws} && \
-		 colcon test --packages-select vision_landing --event-handlers console_direct+ && \
+	$(COMPOSE_ACTIVE) exec $(SVC) bash -c \
+		'source /opt/ros/$${ROS_DISTRO}/setup.bash && \
+		 cd $${ARC_WS_BUILD:-/home/arc/build_ws} && \
+		 colcon test --base-paths /home/arc/arc_ws/flight_software/packages \
+		   --packages-select vision_landing --event-handlers console_direct+ && \
 		 colcon test-result --verbose'
