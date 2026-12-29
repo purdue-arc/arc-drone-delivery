@@ -175,8 +175,8 @@ layers:
         desc: "3D voxel mapping from the full cloud. Mapping with known poses, not full SLAM — takes the flight controller's position as truth."
         status: live
       - name: pointcloud_to_grid
-        desc: "Alternative cloud → occupancy grid. Needs `pcl_ros`, which is not in the image; excluded from the build."
-        status: hold
+        desc: "Alternative cloud → occupancy grid (a submodule). Never built, since it needs `pcl_ros`, which is not in the image, and never launched. Removed; it is in git history."
+        status: dead
       - name: archive/flight_software/packages/simple_odometry
         desc: "Earlier PX4 → TF publisher, superseded by `drone_nav`. Retired to `archive/`."
         status: dead

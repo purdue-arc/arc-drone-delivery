@@ -44,16 +44,10 @@ git clone https://github.com/purdue-arc/arc-drone-delivery.git
 cd arc-drone-delivery
 ```
 
-Init this repo's submodule:
-
-```bash
-git submodule update --init --recursive
-```
-
-`pointcloud_to_grid` (in `flight_software/vendor/`) is the only
-submodule. The other third-party packages there (`px4_msgs`, `px4_ros_com`,
-`fast_lio`, `livox_ros_driver2`) are vendored as plain files because they
-carry local patches; each has a `VENDORED.md` or `PX4_SYNC.md` explaining why.
+This repo has no submodules. The third-party packages in
+`flight_software/vendor/` (`px4_msgs`, `px4_ros_com`, `fast_lio`,
+`livox_ros_driver2`) are vendored as plain files because they carry local
+patches; each has a `VENDORED.md` or `PX4_SYNC.md` explaining why.
 
 ## 4. PX4-Autopilot (not part of this repo)
 
@@ -156,9 +150,6 @@ make abort
   forever with no telemetry, it looks exactly like a dead DDS link but is
   usually this. Verify with `ros2 topic list | grep fmu/out` inside a
   container (`make shell`).
-- **`pointcloud_to_grid` is intentionally skipped** in the container build —
-  it needs `pcl_ros`, which isn't in the image. This is expected, not a
-  broken build.
 - Host-native `build/`/`install/` directories (from building PX4's ROS
   packages outside Docker, on a different ROS distro) must not mix with the
   container's build tree — that produces a confusing

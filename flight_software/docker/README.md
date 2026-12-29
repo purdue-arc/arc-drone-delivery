@@ -26,7 +26,7 @@ The flight software's packages are at:
 flight_software/packages/  vision_landing, drone_nav, drone_slam,
                            zed_apriltag_streaming
 flight_software/vendor/    px4_msgs, px4_ros_com, fast_lio,
-                           livox_ros_driver2, pointcloud_to_grid (skipped)
+                           livox_ros_driver2
 ```
 
 The flight software's containers mount **only `flight_software/`**, at
@@ -48,10 +48,8 @@ Two consequences worth knowing:
   that made `make up-hw` crash-loop with `Package 'vision_landing' not found`
   while appearing to have a workspace. Those host trees now carry
   `COLCON_IGNORE`.
-- **`pointcloud_to_grid` is skipped.** It needs `pcl_ros`, which is not in this
-  image, and it sits in the same `src/` as the flight packages — without
-  skipping it a plain build fails and takes everything else down with it.
-  Override with `ARC_WS_SKIP`.
+- **To leave a package out of the build,** set `ARC_WS_SKIP` to its name
+  (several names separated by spaces).
 
 Rebuild after changing code with `make rebuild-ws` (which sets
 `ARC_WS_REBUILD=1`). A service that needs a package it cannot find now exits
