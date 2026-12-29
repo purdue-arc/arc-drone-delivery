@@ -11,8 +11,8 @@
 # WHY A SCRIPT INSTEAD OF `make px4_sitl gz_<model>`
 #
 # PX4's make targets can only load worlds and models from inside
-# simulation/PX4-Autopilot/, which is gitignored, so anything put there
-# is lost on the next clone. This starts Gazebo itself on a world from
+# simulation/PX4-Autopilot/, which is upstream PX4 (a git submodule), so
+# anything put there is not part of this repo and is lost on the next checkout. This starts Gazebo itself on a world from
 # simulation/gz/worlds/, with simulation/gz/models/ on the resource path, and then starts
 # PX4 in standalone mode attached to the aircraft that world already contains.
 # Nothing inside PX4-Autopilot/ is modified.

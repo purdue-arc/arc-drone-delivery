@@ -1,8 +1,9 @@
 # SITL worlds
 
-These live here because `simulation/PX4-Autopilot/` is gitignored (it is
-a ~4 GB upstream tree — see `simulation/docs/px4_autopilot.md`). Anything
-placed only in PX4's own `worlds/` directory is lost on the next clone.
+These live here because `simulation/PX4-Autopilot/` is upstream PX4 (a git
+submodule, ~4 GB — see `simulation/docs/px4_autopilot.md`). Anything placed
+only in PX4's own `worlds/` directory is not part of this repo and is lost on
+the next checkout.
 
 ## Installing them
 

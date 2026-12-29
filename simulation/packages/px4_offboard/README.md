@@ -28,15 +28,17 @@ You can watch the video [here](https://www.youtube.com/watch?v=8gKIP0OqHdQ).
 ## Setup Steps
 
 ### Install PX4 Autopilot
-To [Install PX4](https://docs.px4.io/main/en/dev_setup/dev_env_linux_ubuntu.html#simulation-and-nuttx-pixhawk-targets) run this code 
+PX4 is this repo's `simulation/PX4-Autopilot` submodule, pinned to the
+version the flight software is verified against (see
+`simulation/docs/px4_autopilot.md`). From the repo root:
 ```
-git clone https://github.com/PX4/PX4-Autopilot.git --recursive -b release/1.15
+git submodule update --init --recursive simulation/PX4-Autopilot
 ```
 
-Run this script in a bash shell to install everything
+Then run PX4's setup script ([PX4's guide](https://docs.px4.io/main/en/dev_setup/dev_env_linux_ubuntu.html#simulation-and-nuttx-pixhawk-targets)):
 
 ```
-bash ./PX4-Autopilot/Tools/setup/ubuntu.sh
+bash ./simulation/PX4-Autopilot/Tools/setup/ubuntu.sh
 ```
 
 You will now need to restart your computer before continuing.

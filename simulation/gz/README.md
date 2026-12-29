@@ -26,9 +26,13 @@ container as the `gz_lidar` service. Nothing needs ROS on the host.
 
 ## Setup, once
 
-1. Install Gazebo Harmonic and PX4 at the commit recorded in
-   [`simulation/docs/px4_autopilot.md`](../docs/px4_autopilot.md). Run PX4's
-   `Tools/setup/ubuntu.sh`, which installs Harmonic on Ubuntu 22.04.
+1. Download PX4 (a submodule pinned to the right commit; see
+   [`simulation/docs/px4_autopilot.md`](../docs/px4_autopilot.md)) and run
+   its `Tools/setup/ubuntu.sh`, which installs Harmonic on Ubuntu 22.04:
+   ```bash
+   git submodule update --init --recursive simulation/PX4-Autopilot
+   bash simulation/PX4-Autopilot/Tools/setup/ubuntu.sh
+   ```
 2. Make sure the GStreamer development packages are installed **before**
    building PX4. Without them PX4 silently skips its camera-streaming plugin
    (`libGstCameraSystem.so`) and the landing camera has no video:

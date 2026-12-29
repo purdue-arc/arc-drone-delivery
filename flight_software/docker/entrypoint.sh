@@ -58,10 +58,12 @@ done
 # want the artifacts to persist on the host.
 BUILD_WS="${ARC_WS_BUILD:-/home/arc/build_ws}"
 
-# pointcloud_to_grid needs pcl_ros, which is not in this image. It sits in
-# flight_software/vendor/ with the other packages, so without skipping it a plain colcon build
-# fails and takes every other package down with it.
-SKIP_PACKAGES="${ARC_WS_SKIP:-pointcloud_to_grid}"
+# Packages to leave out of the build (space-separated names), if any.
+SKIP_ARGS=()
+if [ -n "${ARC_WS_SKIP:-}" ]; then
+    # shellcheck disable=SC2206
+    SKIP_ARGS=(--packages-skip ${ARC_WS_SKIP})
+fi
 
 build_ws() {
     echo "[entrypoint] Building ROS workspace into ${BUILD_WS}"
@@ -69,7 +71,7 @@ build_ws() {
     cd "${BUILD_WS}"
     colcon build --symlink-install \
         --base-paths "${BASE_PATHS[@]}" \
-        --packages-skip ${SKIP_PACKAGES} \
+        "${SKIP_ARGS[@]}" \
         --cmake-args -DCMAKE_BUILD_TYPE=Release \
         --event-handlers console_cohesion+
 }

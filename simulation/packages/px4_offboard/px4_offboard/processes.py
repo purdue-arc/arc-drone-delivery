@@ -1,12 +1,31 @@
 
 #!/usr/bin/env python3
 
-# Import the subprocess and time modules
+# Import the os, subprocess, sys and time modules
+import os
 import subprocess
+import sys
 import time
+from pathlib import Path
+
+
+def find_px4_dir():
+    """The PX4-Autopilot to start: $PX4_DIR if set, otherwise the repo's
+    simulation/PX4-Autopilot submodule, found by walking up from this file
+    (which works from the source tree and from a --symlink-install build)."""
+    if os.environ.get("PX4_DIR"):
+        return Path(os.environ["PX4_DIR"])
+    for parent in Path(__file__).resolve().parents:
+        candidate = parent / "simulation" / "PX4-Autopilot"
+        if (candidate / "Makefile").is_file():
+            return candidate
+    sys.exit("processes.py: PX4-Autopilot not found. Run\n"
+             "  git submodule update --init --recursive simulation/PX4-Autopilot\n"
+             "from the repo root, or set PX4_DIR to your PX4-Autopilot.")
+
 
 # Path to the repository's PX4-Autopilot (contains the fixed Typhoon H480 model)
-PX4_DIR = "/home/raghav/Documents/arc-drone-delivery/simulation/PX4-Autopilot"
+PX4_DIR = find_px4_dir()
 
 # List of commands to run
 commands = [

@@ -51,32 +51,23 @@ git clone https://github.com/purdue-arc/arc-drone-delivery.git
 cd arc-drone-delivery
 ```
 
-Init this repo's submodule:
+The only submodule is PX4 (next step), and a plain clone does not download
+it. The third-party packages in `flight_software/vendor/` (`px4_msgs`,
+`px4_ros_com`, `fast_lio`, `livox_ros_driver2`) are vendored as plain files
+because they carry local patches; each has a `VENDORED.md` or `PX4_SYNC.md`
+explaining why.
+
+## 4. PX4-Autopilot (simulation only)
+
+`simulation/PX4-Autopilot/` is a git submodule pinned to the PX4 commit the
+flight software is verified against. It is ~4 GB once downloaded, so only
+machines that run the simulation need it; the drone does not. Why the exact
+version matters is in
+[simulation/docs/px4_autopilot.md](../../simulation/docs/px4_autopilot.md).
 
 ```bash
-git submodule update --init --recursive
-```
-
-`pointcloud_to_grid` (in `flight_software/vendor/`) is the only
-submodule. The other third-party packages there (`px4_msgs`, `px4_ros_com`,
-`fast_lio`, `livox_ros_driver2`) are vendored as plain files because they
-carry local patches; each has a `VENDORED.md` or `PX4_SYNC.md` explaining why.
-
-## 4. PX4-Autopilot (not part of this repo)
-
-`simulation/PX4-Autopilot/` is a ~4 GB upstream tree and is
-gitignored — you clone it yourself. Full detail (including why the exact
-version matters for topic names) is in
-[simulation/docs/px4_autopilot.md](../../simulation/docs/px4_autopilot.md);
-short version:
-
-```bash
-cd simulation
-git clone https://github.com/PX4/PX4-Autopilot.git --recursive
-cd PX4-Autopilot
-git checkout <tag/commit recorded in px4_autopilot.md>
-git submodule update --init --recursive
-make submodulesclean
+git submodule update --init --recursive simulation/PX4-Autopilot
+cd simulation/PX4-Autopilot
 
 # PX4's own build/SITL toolchain + Gazebo Classic installer
 bash ./Tools/setup/ubuntu.sh
@@ -163,9 +154,6 @@ make abort
   forever with no telemetry, it looks exactly like a dead DDS link but is
   usually this. Verify with `ros2 topic list | grep fmu/out` inside a
   container (`make shell`).
-- **`pointcloud_to_grid` is intentionally skipped** in the container build —
-  it needs `pcl_ros`, which isn't in the image. This is expected, not a
-  broken build.
 - Host-native `build/`/`install/` directories (from building PX4's ROS
   packages outside Docker, on a different ROS distro) must not mix with the
   container's build tree — that produces a confusing
