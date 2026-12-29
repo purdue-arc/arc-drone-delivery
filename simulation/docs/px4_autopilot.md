@@ -1,25 +1,26 @@
 # PX4-Autopilot — obtaining it, and which version
 
-`simulation/PX4-Autopilot/` is **not** committed to this repo. It is a
-~4 GB upstream tree (larger with build output) and it is gitignored. This file
-is what is committed in its place: how to get it, and which version the flight
-software is written against.
+`simulation/PX4-Autopilot/` is a **git submodule**, pinned to the PX4 commit
+recorded below. It is a ~4 GB upstream tree (larger with build output), so a
+plain `git clone` of this repo does not download it: only machines that run
+the simulation need it.
 
-It used to be a git submodule at `navigation-stack/DD_Nav_WS/PX4-Autopilot`,
-then a plain clone at `navigation-stack/PX4-Autopilot/`. The submodule was
-removed and the tree relocated, which is why a `git status`
-in this repo once showed tens of thousands of pending deletions.
+It used to be a git submodule at `navigation-stack/DD_Nav_WS/PX4-Autopilot`
+(in the navigation repo, before this monorepo), then a plain, gitignored clone
+at `navigation-stack/PX4-Autopilot/` and `simulation/PX4-Autopilot/`, with the
+version written down here by hand. A submodule records the version in git
+instead, so everyone gets the same one.
 
 ## Getting it
 
 ```bash
-cd simulation
-git clone https://github.com/PX4/PX4-Autopilot.git --recursive
-cd PX4-Autopilot
-git checkout <the tag or commit recorded below>
-git submodule update --init --recursive
-make submodulesclean
+# from the repo root
+git submodule update --init --recursive simulation/PX4-Autopilot
 ```
+
+To move to a different PX4 commit, check it out inside
+`simulation/PX4-Autopilot/`, verify it (see below), then commit the
+submodule change in this repo and update the table below.
 
 SITL, Gazebo Classic:
 
@@ -66,8 +67,8 @@ ros2 topic list | grep fmu/out
 
 ### Recording the version you build against
 
-Once you have a clone, record what it is here so the next person can reproduce
-it:
+The submodule pins the commit. Record here why it is that commit, so the next
+person knows what was verified:
 
 ```bash
 cd simulation/PX4-Autopilot
@@ -77,8 +78,8 @@ git rev-parse HEAD
 
 | Field | Value |
 |---|---|
-| Tag / release | _record it here_ |
-| Commit | _record it here_ |
+| Tag / release | none: `main` at 2026-03-17 (see the Gazebo Harmonic work for why no release fits) |
+| Commit | `09cb22f7996362a58aef3426b57dda8b67151cd9` (pinned by the submodule) |
 | Publishes versioned topic names | **mixed** — see above (verified against running SITL) |
 | `px4_msgs` in this repo matches its message definitions | yes (verified byte-for-byte for the messages the mission uses) |
 

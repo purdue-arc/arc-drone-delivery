@@ -1,8 +1,8 @@
 # Simulation models
 
-Vendored here because `simulation/PX4-Autopilot/` is gitignored, so
-anything edited only inside PX4's own `models/` directory is lost on the next
-clone.
+Vendored here because `simulation/PX4-Autopilot/` is upstream PX4 (a git
+submodule), so anything edited only inside PX4's own `models/` directory is
+not part of this repo and is lost on the next checkout.
 
 **Both the `.sdf` and the `.sdf.jinja` are kept, and the `.jinja` is the one
 that matters.** PX4's build regenerates `typhoon_h480.sdf` from the template on

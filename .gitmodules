@@ -1,0 +1,5 @@
+[submodule "simulation/PX4-Autopilot"]
+	path = simulation/PX4-Autopilot
+	url = https://github.com/PX4/PX4-Autopilot.git
+	# PX4's build output would otherwise show the submodule as modified.
+	ignore = dirty
