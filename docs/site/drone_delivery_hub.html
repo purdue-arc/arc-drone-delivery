@@ -646,15 +646,15 @@ var DOCS_BASE = 'https://raghavkannan03.github.io/arc-drone-delivery/'; // set 2
 });
 
 var repoFiles = [
-  ['CHANGELOG.md', 'The source of truth this whole page is built from. Canonical over any summary, including this one.'],
-  ['docker/.env.example', 'Hardware fence and range settings, including MAX_RANGE_M, the costmap sizing math, and REQUIRE_COSTMAP_TO_FLY. The working copy, <code>docker/.env</code>, is gitignored; this is the committed template it is copied from.'],
-  ['docker/README.md', 'Bring-up commands, including the five-command Mid-360 lidar bring-up section.'],
-  ['config/px4/arc_delivery.params', 'Every flight-controller setting the software depends on. A checklist, not a file to blindly load onto a new airframe.'],
-  ['config/px4/README.md', 'The bench tests those settings imply: the gimbal sweep, the winch cycle, the hook check.'],
-  ['navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/vision_landing/config/livox/MID360_config.json', 'The lidar’s network config. Both IP addresses are currently placeholders (see Status).'],
-  ['navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/livox_ros_driver2/VENDORED.md', 'The two local patches applied on top of the vendored lidar driver, and why each was necessary.'],
-  ['navigation-stack/sim/worlds/README.md', 'The two simulation gotchas worth knowing before touching the physics settings.'],
-  ['navigation-stack/DD_Nav_WS/dd_gazebo_ws/src/px4_msgs/PX4_SYNC.md', 'The 63 message-definition mismatches found against the firmware. A trap list for whoever wires up the next channel.']
+  ['flight_software/CHANGELOG.md', 'The source of truth this whole page is built from. Canonical over any summary, including this one.'],
+  ['flight_software/docker/.env.example', 'Hardware fence and range settings, including MAX_RANGE_M, the costmap sizing math, and REQUIRE_COSTMAP_TO_FLY. The working copy, <code>docker/.env</code>, is gitignored; this is the committed template it is copied from.'],
+  ['flight_software/docker/README.md', 'Bring-up commands, including the five-command Mid-360 lidar bring-up section.'],
+  ['flight_software/config/px4/arc_delivery.params', 'Every flight-controller setting the software depends on. A checklist, not a file to blindly load onto a new airframe.'],
+  ['flight_software/config/px4/README.md', 'The bench tests those settings imply: the gimbal sweep, the winch cycle, the hook check.'],
+  ['flight_software/packages/vision_landing/config/livox/MID360_config.json', 'The lidar’s network config. Both IP addresses are currently placeholders (see Status).'],
+  ['flight_software/vendor/livox_ros_driver2/VENDORED.md', 'The two local patches applied on top of the vendored lidar driver, and why each was necessary.'],
+  ['simulation/worlds/README.md', 'The two simulation gotchas worth knowing before touching the physics settings.'],
+  ['flight_software/vendor/px4_msgs/PX4_SYNC.md', 'The 63 message-definition mismatches found against the firmware. A trap list for whoever wires up the next channel.']
 ];
 var rl = document.getElementById('repo-links');
 repoFiles.forEach(function(f){

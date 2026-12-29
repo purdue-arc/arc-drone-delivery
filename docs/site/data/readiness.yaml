@@ -113,8 +113,8 @@ blockers:
     resolution_text: >
       Fixed. The deployment tree is committed, the pending deletions are
       resolved, and `config/px4/` now carries the parameters the stack
-      requires. The PX4 firmware source itself is gitignored with a doc
-      recording how to obtain it and which version the software targets.
+      requires. The PX4 firmware source itself is a git submodule
+      (`simulation/PX4-Autopilot`), pinned to the version the software targets.
 
   - id: B4
     title: "Obstacle avoidance has no sensor on the aircraft"

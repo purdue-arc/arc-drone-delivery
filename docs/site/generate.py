@@ -2,7 +2,7 @@
 """
 Builds the three "deep-dive" docs pages (Software Stack Reference, Flight
 Readiness Review, Flight Software Logbook) plus an index, as static HTML,
-from CHANGELOG.md in the repo root and the structured data files in
+from flight_software/CHANGELOG.md and the structured data files in
 docs/site/data/.
 
 What's fully automatic (needs no human judgment, just parses the file):
@@ -53,7 +53,7 @@ except ImportError:
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[1]  # this script lives in docs/site/
-DEFAULT_CHANGELOG = REPO_ROOT / "CHANGELOG.md"
+DEFAULT_CHANGELOG = REPO_ROOT / "flight_software" / "CHANGELOG.md"
 HUB_FILENAME = "drone_delivery_hub.html"
 DEFAULT_HUB = SCRIPT_DIR / HUB_FILENAME
 DATA_DIR = SCRIPT_DIR / "data"

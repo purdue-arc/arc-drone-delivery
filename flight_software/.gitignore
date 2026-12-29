@@ -1,0 +1,3 @@
+# Flight logs. Bags are large and per-flight; archive the ones that matter
+# outside git.
+/bags/
